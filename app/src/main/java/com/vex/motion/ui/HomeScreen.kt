@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,10 +27,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -46,10 +47,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vex.motion.CrashLogger
@@ -63,10 +67,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private enum class HomeTab { Home, Tutorials, Projects, Elements }
+private enum class HomeTab { Home, Projects, Search, Settings }
 
 @Composable
-fun HomeScreen(onPick: (ImageSource) -> Unit) {
+fun HomeScreen(onPick: (ImageSource) -> Unit, onNew: () -> Unit, onPickVideo: (android.net.Uri) -> Unit) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext
     val lib by produceState(Library.peek() ?: Library.EMPTY) {
@@ -76,16 +80,19 @@ fun HomeScreen(onPick: (ImageSource) -> Unit) {
     var projects by remember { mutableStateOf(store.all()) }
     var crash by remember { mutableStateOf(CrashLogger.read(ctx)) }
     var tab by remember { mutableStateOf(HomeTab.Home) }
+    var elSec by remember { mutableIntStateOf(0) }
     var pendingKey by remember { mutableStateOf<String?>(null) }
-    var showSettings by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<Project?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) onPick(ImageSource(uri = uri, startKey = pendingKey))
         pendingKey = null
     }
-    fun pickPhoto(key: String? = null) { pendingKey = key; picker.launch("image/*") }
-    fun openProject(p: Project) { onPick(ImageSource(uri = Uri.parse(p.uri))) }
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) onPickVideo(uri)
+    }
+    fun pickWith(key: String) { pendingKey = key; picker.launch("image/*") }
+    fun openProject(p: Project) { onPick(ImageSource(uri = Uri.parse(p.uri), name = p.name)) }
 
     BackHandler(enabled = tab != HomeTab.Home) { tab = HomeTab.Home }
 
@@ -95,49 +102,31 @@ fun HomeScreen(onPick: (ImageSource) -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
                     HomeTab.Home -> HomeContent(
-                        projects = projects, crash = crash,
-                        onNew = { pickPhoto() },
-                        onTemplates = { tab = HomeTab.Elements },
-                        onProjects = { tab = HomeTab.Projects },
-                        onTutorials = { tab = HomeTab.Tutorials },
-                        onSettings = { showSettings = true },
-                        onCrown = { Toast.makeText(ctx, "Semua fitur VexMotion gratis, tanpa langganan.", Toast.LENGTH_SHORT).show() },
-                        onOpen = { openProject(it) },
-                        onLong = { deleteTarget = it },
+                        lib = lib, projects = projects, crash = crash,
+                        onNew = onNew,
+                        onEditVideo = { videoPicker.launch("video/*") },
+                        onSearch = { tab = HomeTab.Search },
+                        onSettings = { tab = HomeTab.Settings },
+                        onViewAll = { tab = HomeTab.Projects },
+                        onSection = { elSec = it; tab = HomeTab.Search },
+                        onOpen = { openProject(it) }, onLong = { deleteTarget = it },
                         onHideCrash = { CrashLogger.clear(ctx); crash = null }
                     )
-                    HomeTab.Tutorials -> TutorialsContent()
                     HomeTab.Projects -> ProjectsContent(projects, onOpen = { openProject(it) }, onLong = { deleteTarget = it })
-                    HomeTab.Elements -> ElementsContent(lib, onPickItem = { pickPhoto(it) })
+                    HomeTab.Search -> SearchContent(lib, elSec, onSec = { elSec = it }, onPickItem = { pickWith(it) })
+                    HomeTab.Settings -> SettingsContent(
+                        onClearRecents = { Prefs(ctx).clearRecents(); Toast.makeText(ctx, "Riwayat efek dihapus", Toast.LENGTH_SHORT).show() },
+                        onClearProjects = {
+                            store.clear(); projects = emptyList()
+                            Toast.makeText(ctx, "Daftar proyek dikosongkan (foto di Galeri tetap ada)", Toast.LENGTH_SHORT).show()
+                        }
+                    )
                 }
             }
-            BottomNav(tab, onTab = { tab = it }, onAdd = { pickPhoto() })
+            BottomNav(tab, onTab = { tab = it })
         }
     }
 
-    if (showSettings) {
-        AlertDialog(
-            onDismissRequest = { showSettings = false },
-            containerColor = C.Card, titleContentColor = C.TextHi, textContentColor = C.TextLo,
-            title = { Text("Pengaturan", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column {
-                    Text("VexMotion 1.1. Editor foto berbasis GPU, tanpa akun dan tanpa internet.", fontSize = 13.sp)
-                    Spacer(Modifier.height(14.dp))
-                    GhostButton("Hapus riwayat efek terbaru", {
-                        Prefs(ctx).clearRecents()
-                        Toast.makeText(ctx, "Riwayat efek dihapus", Toast.LENGTH_SHORT).show()
-                    }, modifier = Modifier.fillMaxWidth(), height = 42.dp)
-                    Spacer(Modifier.height(8.dp))
-                    GhostButton("Kosongkan daftar proyek", {
-                        store.clear(); projects = emptyList()
-                        Toast.makeText(ctx, "Daftar proyek dikosongkan (foto di Galeri tetap ada)", Toast.LENGTH_SHORT).show()
-                    }, modifier = Modifier.fillMaxWidth(), height = 42.dp)
-                }
-            },
-            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Tutup", color = C.RedHi) } }
-        )
-    }
     deleteTarget?.let { t ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
@@ -156,52 +145,76 @@ fun HomeScreen(onPick: (ImageSource) -> Unit) {
 
 @Composable
 private fun HomeContent(
-    projects: List<Project>, crash: String?,
-    onNew: () -> Unit, onTemplates: () -> Unit, onProjects: () -> Unit, onTutorials: () -> Unit, onSettings: () -> Unit,
-    onCrown: () -> Unit, onOpen: (Project) -> Unit, onLong: (Project) -> Unit, onHideCrash: () -> Unit
+    lib: Library, projects: List<Project>, crash: String?,
+    onNew: () -> Unit, onEditVideo: () -> Unit, onSearch: () -> Unit, onSettings: () -> Unit, onViewAll: () -> Unit, onSection: (Int) -> Unit,
+    onOpen: (Project) -> Unit, onLong: (Project) -> Unit, onHideCrash: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            VexWordmark(fontSize = 26, logoSize = 50.dp)
-            Spacer(Modifier.weight(1f))
-            IconBtn(Ic.Crown, onCrown, tint = Color.White, size = 44.dp, bg = Color.Transparent)
+        Row(Modifier.fillMaxWidth().padding(end = 12.dp, top = 8.dp), horizontalArrangement = Arrangement.End) {
+            IconBtn(Ic.Search, onSearch, tint = Color.White, size = 44.dp, bg = Color.Transparent)
             IconBtn(Ic.Gear, onSettings, tint = Color.White, size = 44.dp, bg = Color.Transparent)
         }
-        Spacer(Modifier.height(14.dp))
-        Row(
-            Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(80.dp).glass(24.dp).clickable(onClick = onNew).padding(horizontal = 22.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon24(Ic.Plus, tint = Color.White, size = 40.dp)
-            Spacer(Modifier.width(20.dp))
-            Text("New Project", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Icon24(Ic.Right, tint = C.TextHi, size = 24.dp)
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            VexLogo(88.dp)
         }
-        Spacer(Modifier.height(8.dp))
-        MenuRow(Ic.Templates, "Templates", onTemplates)
-        MenuRow(Ic.Folder, "Projects", onProjects)
-        MenuRow(Ic.Cap, "Tutorials", onTutorials)
-        MenuRow(Ic.Gear, "Settings", onSettings)
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(C.Line))
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Your Projects", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onProjects).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("See All", color = C.TextHi, fontSize = 14.sp)
-                Spacer(Modifier.width(2.dp))
-                Icon24(Ic.Right, tint = C.TextHi, size = 16.dp)
+        Spacer(Modifier.height(14.dp))
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            Text("Greeting, VexMotion!", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+            Text("Unleash your motion today!", color = C.TextLo, fontSize = 14.sp)
+        }
+        Spacer(Modifier.height(18.dp))
+        Box(
+            Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFFC21F32), Color(0xFF8E1220)))).clickable(onClick = onNew),
+            contentAlignment = Alignment.Center
+        ) { Text("New Project", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium) }
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp))
+                .background(Color(0xFF171717)).border(1.dp, C.RedLine, RoundedCornerShape(24.dp)).clickable(onClick = onEditVideo),
+            contentAlignment = Alignment.Center
+        ) { Text("Edit Video  ·  Import MP4 / MOV", color = C.TextHi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+
+        SectionHeader("Recent Projects", "View All", onViewAll)
+        val shown = projects.take(4)
+        if (shown.isEmpty()) {
+            Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                EmptyProjectCard(Modifier.weight(1f), onNew)
+                Spacer(Modifier.weight(1f))
+            }
+        } else {
+            shown.chunked(2).forEach { pair ->
+                Row(Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { p -> ProjectCard(p, Modifier.weight(1f), { onOpen(p) }, { onLong(p) }) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
             }
         }
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            val shown = projects.take(2)
-            for (i in 0 until 2) {
-                val p = shown.getOrNull(i)
-                if (p != null) ProjectCard(p, Modifier.weight(1f), { onOpen(p) }, { onLong(p) })
-                else EmptyProjectCard(Modifier.weight(1f), onNew)
+
+        Text("Templates", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 24.dp, top = 14.dp, bottom = 12.dp))
+        if (lib.sections.isEmpty()) {
+            Text("Memuat pustaka…", color = C.TextLo, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))
+        } else {
+            LazyRow(contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                lib.sections.forEachIndexed { i, sec ->
+                    val th = sec.subs.firstOrNull()?.items?.firstOrNull { it.thumb != 0 }?.thumb ?: 0
+                    item {
+                        Column(Modifier.width(128.dp).clickable { onSection(i) }) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(1.3f).clip(RoundedCornerShape(14.dp)).border(1.dp, C.RedLine, RoundedCornerShape(14.dp)).background(C.Surface)) {
+                                if (th != 0) Image(painterResource(th), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                else SparkleThumb(Modifier.fillMaxSize())
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(sec.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text("${sec.count} item", color = C.TextLo, fontSize = 11.sp)
+                        }
+                    }
+                }
             }
         }
         crash?.let { log ->
             Spacer(Modifier.height(20.dp))
-            Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF3A1822)).padding(14.dp)) {
+            Column(Modifier.padding(horizontal = 24.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF3A1822)).padding(14.dp)) {
                 Text("Aplikasi sempat berhenti pada sesi sebelumnya", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 Text(log.lineSequence().firstOrNull { it.startsWith("GPU:") } ?: "", color = Color(0xCCFFFFFF), fontSize = 11.sp)
@@ -214,15 +227,10 @@ private fun HomeContent(
 }
 
 @Composable
-private fun MenuRow(ic: Ic, label: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 28.dp, vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon24(ic, tint = Color.White, size = 30.dp)
-        Spacer(Modifier.width(24.dp))
-        Text(label, color = C.TextHi, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        Icon24(Ic.Right, tint = C.TextLo, size = 22.dp)
+private fun SectionHeader(title: String, action: String, onAction: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(action, color = C.Red, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp))
     }
 }
 
@@ -231,62 +239,35 @@ private fun subtitle(p: Project): String =
 
 @Composable
 private fun ProjectCard(p: Project, modifier: Modifier, onClick: () -> Unit, onLong: () -> Unit) {
-    Column(modifier.pointerInput(p.uri) { detectTapGestures(onTap = { onClick() }, onLongPress = { onLong() }) }) {
-        UriThumb(
-            p.uri,
-            Modifier.fillMaxWidth().aspectRatio(1.78f).clip(RoundedCornerShape(14.dp)).border(1.dp, C.RedLine, RoundedCornerShape(14.dp))
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(p.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(subtitle(p), color = C.TextLo, fontSize = 12.sp, maxLines = 1)
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier.aspectRatio(1.5f).clip(shape).border(1.dp, C.RedLine, shape)
+            .pointerInput(p.uri) { detectTapGestures(onTap = { onClick() }, onLongPress = { onLong() }) }
+    ) {
+        UriThumb(p.uri, Modifier.fillMaxSize())
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000)))).padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 6.dp)) {
+            Text(p.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(subtitle(p), color = Color(0xAAFFFFFF), fontSize = 9.sp, maxLines = 1)
+        }
     }
 }
 
 @Composable
 private fun EmptyProjectCard(modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clickable(onClick = onClick)) {
-        SparkleThumb(Modifier.fillMaxWidth().aspectRatio(1.78f).clip(RoundedCornerShape(14.dp)).border(1.dp, C.RedLine, RoundedCornerShape(14.dp)))
-        Spacer(Modifier.height(8.dp))
-        Text("Belum ada proyek", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text("Ketuk untuk mulai", color = C.TextLo, fontSize = 12.sp, maxLines = 1)
+    val shape = RoundedCornerShape(12.dp)
+    Box(modifier.aspectRatio(1.5f).clip(shape).border(1.dp, C.RedLine, shape).clickable(onClick = onClick)) {
+        SparkleThumb(Modifier.fillMaxSize())
+        Text("Belum ada proyek", color = Color.White, fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomStart).padding(8.dp))
     }
 }
 
-// ------------------------------------------------------------------ Tab lain
+// ------------------------------------------------------------------ Projects
 
 @Composable
 private fun TabTitle(text: String, sub: String? = null) {
     Column(Modifier.padding(start = 24.dp, end = 20.dp, top = 26.dp, bottom = 12.dp)) {
-        Text(text, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
         if (sub != null) Text(sub, color = C.TextLo, fontSize = 13.sp)
-    }
-}
-
-private val TIPS = listOf(
-    "Mulai dari satu foto" to "Ketuk New Project, pilih foto dari Galeri, lalu ketuk tombol + merah untuk membuka daftar Effects.",
-    "Susun lapisan" to "Setiap efek menjadi satu lapisan di timeline. Ketuk ikon mata untuk mematikannya, tombol Prev/Next untuk berpindah lapisan.",
-    "Bandingkan dengan aslinya" to "Tekan dan tahan tombol Play di tengah untuk melihat foto asli, lepas untuk kembali ke hasil.",
-    "Stiker dan Move & Transform" to "Pilih stiker, lalu geser, cubit, dan putar langsung di preview, atau seret kotak X, Y, Z ke kiri dan kanan.",
-    "Simpan dan impor preset" to "Ikon bookmark di bawah preview menyimpan susunan preset. Impor file .xml, .json, .alp, atau .zip lewat Effects, tab Preset Saya."
-)
-
-@Composable
-private fun TutorialsContent() {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
-        TabTitle("Tutorials", "Lima langkah singkat memakai VexMotion")
-        TIPS.forEachIndexed { i, (title, body) ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).glass(20.dp).padding(16.dp), verticalAlignment = Alignment.Top) {
-                Box(Modifier.size(34.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(C.Red, C.RedDeep))), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(3.dp))
-                    Text(body, color = C.TextLo, fontSize = 13.sp, lineHeight = 18.sp)
-                }
-            }
-        }
     }
 }
 
@@ -306,8 +287,8 @@ private fun ProjectsContent(projects: List<Project>, onOpen: (Project) -> Unit, 
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 gridItems(projects, key = { it.uri }) { p -> ProjectCard(p, Modifier, { onOpen(p) }, { onLong(p) }) }
@@ -316,31 +297,50 @@ private fun ProjectsContent(projects: List<Project>, onOpen: (Project) -> Unit, 
     }
 }
 
+// ------------------------------------------------------------------ Search (pustaka)
+
 @Composable
-private fun ElementsContent(lib: Library, onPickItem: (String) -> Unit) {
-    var sec by remember { mutableIntStateOf(0) }
+private fun SearchContent(lib: Library, sec: Int, onSec: (Int) -> Unit, onPickItem: (String) -> Unit) {
     var sub by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
-        TabTitle("Elements", "Ketuk satu elemen, pilih foto, dan langsung terpasang")
+        TabTitle("Search", "Ketuk satu elemen, pilih foto, dan langsung terpasang")
+        BasicTextField(
+            value = query, onValueChange = { query = it }, singleLine = true,
+            textStyle = TextStyle(color = C.TextHi, fontSize = 14.sp), cursorBrush = SolidColor(C.RedHi),
+            modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 16.dp, vertical = 12.dp),
+            decorationBox = { inner ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon24(Ic.Search, tint = C.TextLo, size = 18.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Box { if (query.isEmpty()) Text("Cari efek, LUT, stiker…", color = C.TextLo, fontSize = 14.sp); inner() }
+                }
+            }
+        )
+        Spacer(Modifier.height(10.dp))
         if (lib.sections.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Memuat pustaka…", color = C.TextLo, fontSize = 13.sp) }
         } else {
+            val q = query.trim()
             val s = lib.sections[sec.coerceIn(0, lib.sections.size - 1)]
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                lib.sections.forEachIndexed { i, x -> item { UnderlineTab("${x.title} ${x.count}", i == sec, { sec = i; sub = 0 }) } }
-            }
-            if (s.subs.size > 1) {
-                Spacer(Modifier.height(8.dp))
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    s.subs.forEachIndexed { i, x -> item { Pill(x.title, i == sub, { sub = i }) } }
+            if (q.isEmpty()) {
+                LazyRow(contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    lib.sections.forEachIndexed { i, x -> item { Chip(x.title, i == sec, { onSec(i); sub = 0 }) } }
                 }
+                if (s.subs.size > 1) {
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        s.subs.forEachIndexed { i, x -> item { Chip(x.title, i == sub, { sub = i }) } }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
             }
-            Spacer(Modifier.height(10.dp))
-            val items = s.subs.getOrNull(sub.coerceIn(0, (s.subs.size - 1).coerceAtLeast(0)))?.items ?: emptyList()
+            val items = if (q.isNotEmpty()) lib.all.filter { it.name.contains(q, ignoreCase = true) }.take(300)
+            else s.subs.getOrNull(sub.coerceIn(0, (s.subs.size - 1).coerceAtLeast(0)))?.items ?: emptyList()
             LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 gridItems(items.distinctBy { it.key }, key = { it.key }) { it0 ->
@@ -351,27 +351,57 @@ private fun ElementsContent(lib: Library, onPickItem: (String) -> Unit) {
     }
 }
 
+// ------------------------------------------------------------------ Settings + Tutorials
+
+private val TIPS = listOf(
+    "Mulai dari satu foto" to "Ketuk New Project, atur nama, resolusi, dan rasio, lalu pilih foto dari Galeri.",
+    "Susun lapisan" to "Buka tab Effects, Filter, Overlay, Sticker, atau Frame di bawah editor. Setiap item menjadi satu lapisan di timeline.",
+    "Bandingkan dengan aslinya" to "Tekan dan tahan tombol Play di tengah untuk melihat foto asli, lepas untuk kembali ke hasil.",
+    "Move & Transform" to "Pilih stiker lalu buka tab Transform: atur posisi X/Y, ukuran, rotasi, dan opasitas. Stiker juga bisa digeser dan dicubit langsung di preview.",
+    "Export" to "Ketuk Save di kanan atas, pilih format, resolusi, dan kualitas, lalu Export ke Galeri atau Share."
+)
+
+@Composable
+private fun SettingsContent(onClearRecents: () -> Unit, onClearProjects: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 4.dp)) {
+        TabTitle("Settings")
+        Text("Tutorials", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 10.dp))
+        TIPS.forEachIndexed { i, (title, body) ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).glass(18.dp).padding(14.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(30.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(C.Red, C.RedDeep))), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(2.dp))
+                    Text(body, color = C.TextLo, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("Data", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 10.dp))
+        GhostButton("Hapus riwayat efek terbaru", onClearRecents, modifier = Modifier.fillMaxWidth(), height = 46.dp)
+        Spacer(Modifier.height(8.dp))
+        GhostButton("Kosongkan daftar proyek", onClearProjects, modifier = Modifier.fillMaxWidth(), height = 46.dp)
+        Spacer(Modifier.height(20.dp))
+        Text("VexMotion 1.2. Editor foto berbasis GPU, tanpa akun dan tanpa internet.", color = C.TextLo, fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
 // ------------------------------------------------------------------ Navigasi bawah
 
 @Composable
-private fun BottomNav(tab: HomeTab, onTab: (HomeTab) -> Unit, onAdd: () -> Unit) {
+private fun BottomNav(tab: HomeTab, onTab: (HomeTab) -> Unit) {
     Row(
-        Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(76.dp).glass(28.dp),
+        Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(68.dp).glass(24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NavItem(if (tab == HomeTab.Home) Ic.HomeFill else Ic.Home, "Home", tab == HomeTab.Home, Modifier.weight(1f)) { onTab(HomeTab.Home) }
-        NavItem(Ic.Cap, "Tutorials", tab == HomeTab.Tutorials, Modifier.weight(1f)) { onTab(HomeTab.Tutorials) }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier.size(54.dp).clip(RoundedCornerShape(16.dp))
-                    .background(Brush.verticalGradient(listOf(C.Red, C.RedDeep)))
-                    .border(1.dp, Color(0x66FFFFFF), RoundedCornerShape(16.dp))
-                    .clickable(onClick = onAdd),
-                contentAlignment = Alignment.Center
-            ) { Icon24(Ic.Plus, tint = Color.White, size = 28.dp) }
-        }
         NavItem(Ic.Folder, "Projects", tab == HomeTab.Projects, Modifier.weight(1f)) { onTab(HomeTab.Projects) }
-        NavItem(Ic.Elements, "Elements", tab == HomeTab.Elements, Modifier.weight(1f)) { onTab(HomeTab.Elements) }
+        NavItem(Ic.Search, "Search", tab == HomeTab.Search, Modifier.weight(1f)) { onTab(HomeTab.Search) }
+        NavItem(Ic.Gear, "Settings", tab == HomeTab.Settings, Modifier.weight(1f)) { onTab(HomeTab.Settings) }
     }
 }
 
@@ -381,7 +411,7 @@ private fun NavItem(ic: Ic, label: String, active: Boolean, modifier: Modifier, 
         modifier.fillMaxSize().clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
-        Icon24(ic, tint = if (active) C.Red else Color(0xFFEDE8E8), size = 26.dp)
+        Icon24(ic, tint = if (active) C.Red else Color(0xFFEDE8E8), size = 24.dp)
         Spacer(Modifier.height(3.dp))
         Text(label, color = if (active) C.Red else Color(0xFFEDE8E8), fontSize = 11.sp, maxLines = 1)
     }

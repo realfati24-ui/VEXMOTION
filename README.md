@@ -4,7 +4,7 @@ Editor foto berbasis GPU (OpenGL ES 2.0) untuk Android. **Tanpa login, tanpa aku
 Foto tidak pernah keluar dari perangkat.
 
 ## Tampilan
-Tema hitam-merah bergaya kaca: Beranda (New Project, Templates, Projects, Tutorials, Settings, Your Projects), editor dengan baris kontrol, timeline lapisan, panel Effects, dan Move & Transform untuk stiker.
+Tema hitam-merah bergaya kaca: Beranda dengan sapaan, New Project (nama, resolusi, rasio), editor dengan timeline berlajur, Effects Library, Move & Transform untuk stiker, dan layar Export.
 
 ## Fitur
 - Beranda baru dengan galeri efek yang bergerak, animasi buka-tutup antar layar, panel bawah yang bisa dilipat
@@ -54,3 +54,17 @@ Workflow ada di `.github/workflows/build-apk.yml`. Setiap push ke `main`/`master
 GitHub membuat APK debug yang sudah ditandatangani debug key dan bisa langsung dipasang.
 Unduh dari **Actions → run terbaru → Artifacts → VexMotion-APK**.
 Push tag `v1.0` dan seterusnya untuk otomatis membuat halaman **Releases** berisi APK.
+
+## Video editing (added)
+
+VEXMOTION now includes a separate basic video workflow alongside the existing image-effects editor:
+
+- Import a video from Android's document picker (`video/*`, including compatible MP4/MOV files).
+- Preview and play/pause the selected clip using Media3 ExoPlayer.
+- Set the trim start and end positions and jump the trim handles to the current playback position.
+- Mute or retain the clip audio.
+- Render the selected range to MP4 using Media3 Transformer and save it to `Movies/VexMotion` in the device gallery.
+
+This is the first functional video-editing foundation. It does not yet provide a multi-clip video timeline, keyframed video effects, transitions, advanced audio mixing, or a full compositing render pipeline. Those require additional video-engine work; the existing image effect stack is still image-based.
+
+Build dependencies added: Media3 ExoPlayer, UI, Transformer, and Effect (1.4.1).

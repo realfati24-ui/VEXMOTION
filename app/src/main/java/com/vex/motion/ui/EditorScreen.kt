@@ -17,7 +17,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -103,6 +101,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.gestures.detectTapGestures
+import android.graphics.Bitmap
+import com.vex.motion.ui.ExportPrefs
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -121,7 +131,10 @@ import com.vex.motion.data.ProjectStore
 import java.util.Locale
 
 /** Sumber gambar: Uri dari galeri atau drawable contoh (res). */
-data class ImageSource(val uri: Uri? = null, val res: Int = 0, val startKey: String? = null)
+data class ImageSource(
+    val uri: Uri? = null, val res: Int = 0, val startKey: String? = null,
+    val name: String? = null, val maxSide: Int = 0, val ratio: Float = 0f
+)
 
 @Composable
 fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
@@ -154,6 +167,10 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
     var panelOpen by remember { mutableStateOf(false) }
     var fullPreview by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    var transformOpen by remember { mutableStateOf(false) }
+    var exportRes by remember { mutableIntStateOf(ExportPrefs.RES_SIDES.indexOf(initial.maxSide).coerceAtLeast(0)) }
+    var exportPng by remember { mutableStateOf(false) }
+    var exportQuality by remember { mutableFloatStateOf(0.95f) }
     var userPresets by remember { mutableStateOf<List<FxPreset>>(emptyList()) }
     var deleteTarget by remember { mutableStateOf<LibItem?>(null) }
     var importReport by remember { mutableStateOf<String?>(null) }
@@ -230,14 +247,15 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
         }
         if (bmp == null) error = "Gagal membuka gambar. Coba foto lain."
         else {
-            renderer.setBitmap(bmp)
-            aspect = bmp.width.toFloat() / bmp.height.toFloat()
+            val cb = cropToRatio(bmp, s.ratio)
+            renderer.setBitmap(cb)
+            aspect = cb.width.toFloat() / cb.height.toFloat()
             hasImage = true
         }
         loading = false
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) source = ImageSource(uri = uri)
+        if (uri != null) source = ImageSource(uri = uri, ratio = initial.ratio)
     }
 
     // ------------------------------------------------------------ ekspor
@@ -245,16 +263,24 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
         exporting = true
         renderer.capture { bmp, err ->
             if (bmp == null) { exporting = false; error = err ?: "Ekspor gagal"; return@capture }
-            val bw = bmp.width; val bh = bmp.height
             scope.launch {
-                val r = withContext(Dispatchers.IO) { runCatching { Exporter.saveToGallery(ctx, bmp) } }
+                val r = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val out = scaleLong(bmp, ExportPrefs.RES_SIDES[exportRes])
+                        val uri = Exporter.saveToGallery(ctx, out, exportPng, (exportQuality * 100).toInt())
+                        val dims = out.width to out.height
+                        if (out !== bmp) out.recycle()
+                        uri to dims
+                    }
+                }
                 bmp.recycle()
                 exporting = false
-                r.onSuccess { uri ->
-                    runCatching { ProjectStore(ctx).add(uri.toString(), bw, bh) }
+                r.onSuccess { (uri, dims) ->
+                    runCatching { ProjectStore(ctx).add(uri.toString(), dims.first, dims.second, initial.name) }
+                    showExport = false
                     notice = "Tersimpan di Galeri › VexMotion"
                     if (share) Exporter.share(ctx, uri)
-                }.onFailure { error = "Gagal menyimpan: ${it.message}" }
+                }.onFailure { showExport = false; error = "Gagal menyimpan: ${it.message}" }
             }
         }
     }
@@ -285,6 +311,7 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
         while (recents.size > 60) recents.removeAt(recents.size - 1)
         prefs.pushRecent(item.key)
         controlsOpen = true
+        transformOpen = item.kind == StackItem.Kind.STICKER
     }
     fun toggleFavorite(item: LibItem) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -338,8 +365,9 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
     // ------------------------------------------------------------ UI
     val screenH = LocalConfiguration.current.screenHeightDp
     val stickerSel = editor.selectedItem?.takeIf { it.isSticker }
-    val showTransform = stickerSel != null && controlsOpen && !panelOpen
-    val lowerH by animateDpAsState(if (panelOpen) (screenH * 0.48f).dp else (screenH * 0.30f).dp, tween(300), label = "lower")
+    val showTransform = transformOpen && stickerSel != null && !panelOpen
+    val lowerFrac = if (panelOpen) 0.55f else if (showTransform) 0.38f else 0.30f
+    val lowerH by animateDpAsState((screenH * lowerFrac).dp, tween(300), label = "lower")
     val reveal by animateFloatAsState(if (frame != null) 1f else 0f, tween(550), label = "reveal")
     val inStackKeys = editor.stack.map { Library.key(it.kind, it.refId) }.toSet()
     fun thumbOf(it: StackItem): Int = library.byKey[Library.key(it.kind, it.refId)]?.thumb ?: 0
@@ -360,19 +388,36 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
         if (editor.stack.any { it.kind == StackItem.Kind.PRESET && it.enabled }) { presetName = "Preset ${userPresets.size + 1}"; showSaveDialog = true }
         else notice = "Tambahkan minimal satu preset untuk disimpan"
     }
+    fun openSection(id: String) {
+        if (!hasImage) { notice = "Pilih foto dulu"; return }
+        val i = library.sections.indexOfFirst { it.id == id }
+        if (i < 0) { notice = "Pustaka belum siap"; return }
+        tab = i + 2; subIdx = 0; searchOpen = false; query = ""; panelOpen = true
+    }
+    fun randomItem() {
+        if (!hasImage) { notice = "Pilih foto dulu"; return }
+        library.all.filter { it.kind != StackItem.Kind.STICKER && it.kind != StackItem.Kind.FRAME }.randomOrNull()?.let { addItem(it) }
+    }
 
     BackHandler(enabled = panelOpen || fullPreview) { if (panelOpen) { panelOpen = false; searchOpen = false; query = "" } else fullPreview = false }
+    BackHandler(enabled = showExport && !exporting) { showExport = false }
 
     Box(Modifier.fillMaxSize()) {
         VexBackground()
         Column(Modifier.fillMaxSize()) {
             // ---- bilah atas
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Ic.Back, onBack, size = 44.dp, bg = Color.Transparent)
-                Text("New Project", color = C.TextHi, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 6.dp))
-                IconBtn(Ic.Image, { picker.launch("image/*") }, size = 44.dp, bg = Color.Transparent)
-                IconBtn(Ic.Expand, { fullPreview = !fullPreview }, size = 44.dp, bg = Color.Transparent)
-                IconBtn(Ic.Upload, { if (!hasImage) notice = "Pilih foto dulu" else if (!exporting) showExport = true }, size = 44.dp, bg = Color.Transparent)
+                IconBtn(Ic.Close, onBack, size = 44.dp, bg = Color.Transparent)
+                Spacer(Modifier.weight(1f))
+                IconBtn(Ic.Undo, { editor.undo() }, enabled = editor.canUndo, size = 44.dp, bg = Color.Transparent)
+                IconBtn(Ic.Redo, { editor.redo() }, enabled = editor.canRedo, size = 44.dp, bg = Color.Transparent)
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.height(38.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2326))
+                        .clickable { if (!hasImage) notice = "Pilih foto dulu" else if (!exporting) showExport = true }.padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text("Save", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
+                Spacer(Modifier.width(4.dp))
             }
 
             // ---- preview
@@ -423,6 +468,19 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                         }
                     )
                 }
+                // label proyek (kiri atas) dan tombol layar penuh (kanan atas)
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xAA000000)).padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(C.Red))
+                    Spacer(Modifier.width(6.dp))
+                    Text(initial.name ?: "Photo", color = Color.White, fontSize = 12.sp, maxLines = 1)
+                }
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(10.dp).size(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xAA000000)).clickable { fullPreview = !fullPreview },
+                    contentAlignment = Alignment.Center
+                ) { Icon24(Ic.Expand, tint = Color.White, size = 18.dp) }
                 if (comparing) Box(Modifier.align(Alignment.TopCenter).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0xCC000000)).padding(horizontal = 14.dp, vertical = 6.dp)) {
                     Text("ASLI", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -442,7 +500,7 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                         Text(if (exporting) "Menyimpan hasil…" else "Membuka foto…", color = Color.White, fontSize = 12.sp)
                     }
                 }
-                Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 8.dp)) {
+                Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 52.dp)) {
                     error?.let { Banner(it, Color(0xF04A1018), { error = null }) }
                     notice?.let { Banner(it, Color(0xF01A1012), null) }
                 }
@@ -458,7 +516,6 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                                 IconBtn(Ic.Down, { editor.move(sel.uid, -1) }, size = 34.dp)
                                 IconBtn(Ic.Up, { editor.move(sel.uid, +1) }, size = 34.dp)
                                 IconBtn(Ic.Power, { editor.update(sel.uid) { it.copy(enabled = !it.enabled) } }, size = 34.dp, tint = if (sel.enabled) C.RedHi else C.TextLo)
-                                IconBtn(Ic.Trash, { editor.remove(sel.uid) }, size = 34.dp, tint = C.Danger)
                                 IconBtn(Ic.Close, { controlsOpen = false }, size = 34.dp)
                             }
                         }
@@ -467,33 +524,40 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
             }
 
             if (!fullPreview) {
-                // ---- baris kontrol (undo/redo, prev/play/next, salin/bookmark)
+                // ---- baris kontrol
                 Row(
-                    Modifier.fillMaxWidth().background(Color(0x66000000)).padding(horizontal = 8.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        IconBtn(Ic.Undo, { editor.undo() }, enabled = editor.canUndo, size = 44.dp, bg = Color.Transparent, tint = C.TextLo)
-                        IconBtn(Ic.Redo, { editor.redo() }, enabled = editor.canRedo, size = 44.dp, bg = Color.Transparent, tint = C.TextLo)
+                        IconBtn(Ic.Copy, { duplicateSelected() }, size = 42.dp, bg = Color.Transparent, tint = C.TextLo)
+                        IconBtn(Ic.Bookmark, { openSavePreset() }, size = 42.dp, bg = Color.Transparent, tint = C.TextLo)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBtn(Ic.Prev, { selectRelative(-1) }, size = 44.dp, bg = Color.Transparent)
-                        HoldIconBtn(Ic.Play, { comparing = it }, enabled = hasImage, size = 56.dp, bg = Color(0x22FFFFFF), tint = Color(0xFFE6E0E0))
-                        IconBtn(Ic.Next, { selectRelative(+1) }, size = 44.dp, bg = Color.Transparent)
+                        IconBtn(Ic.Prev, { selectRelative(-1) }, size = 42.dp, bg = Color.Transparent)
+                        HoldIconBtn(Ic.Play, { comparing = it }, enabled = hasImage, size = 50.dp, bg = Color.Transparent, tint = Color.White)
+                        IconBtn(Ic.Next, { selectRelative(+1) }, size = 42.dp, bg = Color.Transparent)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        IconBtn(Ic.Copy, { duplicateSelected() }, size = 44.dp, bg = Color.Transparent)
-                        IconBtn(Ic.Bookmark, { openSavePreset() }, size = 44.dp, bg = Color.Transparent)
+                        IconBtn(Ic.Dice, { randomItem() }, size = 42.dp, bg = Color.Transparent, tint = C.TextLo)
+                        IconBtn(Ic.Trash, { editor.selected?.let { editor.remove(it) } ?: run { notice = "Pilih lapisan dulu" } }, size = 42.dp, bg = Color.Transparent, tint = C.TextLo)
                     }
                 }
 
-                // ---- area bawah: Effects / Move & Transform / Timeline
-                Box(Modifier.padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(lowerH).glass(26.dp)) {
+                // ---- area tengah: timeline berlajur / Effects Library / Move & Transform
+                Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp).fillMaxWidth().height(lowerH).glass(22.dp)) {
                     if (panelOpen) {
                         Column(Modifier.fillMaxSize()) {
+                            val libTitle = when {
+                                q.isNotEmpty() -> "Search"
+                                tab == 0 -> "Favorites"
+                                tab == 1 -> "Recent"
+                                currentSection != null -> "${currentSection.title} Library"
+                                else -> "My Presets"
+                            }
                             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 IconBtn(Ic.Back, { panelOpen = false; searchOpen = false; query = "" }, size = 40.dp, bg = Color.Transparent)
-                                Text("Effects", color = C.TextHi, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                Text(libTitle, color = C.TextHi, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 8.dp))
                                 IconBtn(if (searchOpen) Ic.Close else Ic.Search, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, size = 40.dp, bg = Color.Transparent)
                                 IconBtn(if (tab == 0) Ic.BookmarkFill else Ic.Bookmark, { tab = 0; subIdx = 0; searchOpen = false; query = "" }, size = 40.dp, bg = Color.Transparent, tint = if (tab == 0) C.Red else C.TextHi)
                             }
@@ -501,7 +565,7 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                                 BasicTextField(
                                     value = query, onValueChange = { query = it }, singleLine = true,
                                     textStyle = TextStyle(color = C.TextHi, fontSize = 13.sp), cursorBrush = SolidColor(C.RedHi),
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(36.dp).clip(RoundedCornerShape(50)).background(Color(0x14FFFFFF)).padding(horizontal = 14.dp, vertical = 9.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(36.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x14FFFFFF)).padding(horizontal = 14.dp, vertical = 9.dp),
                                     decorationBox = { inner ->
                                         Box(contentAlignment = Alignment.CenterStart) {
                                             if (query.isEmpty()) Text("Cari efek, LUT, stiker…", color = C.TextLo, fontSize = 13.sp)
@@ -510,29 +574,28 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                                     }
                                 )
                             } else {
-                                LazyRow(contentPadding = PaddingValues(horizontal = 6.dp)) {
-                                    item { UnderlineTab("Favorit", tab == 0, { tab = 0; subIdx = 0 }) }
-                                    item { UnderlineTab("Terbaru", tab == 1, { tab = 1; subIdx = 0 }) }
+                                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    item { Chip("Favorit", tab == 0, { tab = 0; subIdx = 0 }) }
+                                    item { Chip("Terbaru", tab == 1, { tab = 1; subIdx = 0 }) }
                                     library.sections.forEachIndexed { i, s ->
-                                        item { UnderlineTab("${s.title} ${s.count}", tab == i + 2, { tab = i + 2; subIdx = 0 }) }
+                                        item { Chip(s.title, tab == i + 2, { tab = i + 2; subIdx = 0 }) }
                                     }
-                                    item { UnderlineTab("Preset Saya ${userPresets.size}", tab == library.sections.size + 2, { tab = library.sections.size + 2; subIdx = 0 }) }
+                                    item { Chip("Preset Saya", tab == library.sections.size + 2, { tab = library.sections.size + 2; subIdx = 0 }) }
                                 }
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(6.dp))
                                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         val subs = currentSection?.subs ?: emptyList()
-                                        if (tab >= 2 && subs.size > 1) subs.forEachIndexed { i, sub -> item { Pill(sub.title, subIdx == i, { subIdx = i }) } }
+                                        if (tab >= 2 && subs.size > 1) subs.forEachIndexed { i, sub -> item { Chip(sub.title, subIdx == i, { subIdx = i }) } }
                                         else if (tab == library.sections.size + 2) {
-                                            item { GradientButton("＋ Impor preset", { importLauncher.launch(arrayOf("*/*")) }, height = 34.dp) }
+                                            item { GradientButton("＋ Impor preset", { importLauncher.launch(arrayOf("*/*")) }, height = 32.dp) }
                                             item { Text("XML · JSON · ALP · ZIP", color = C.TextLo, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 8.dp)) }
                                         }
                                         else item { Text(if (tab == 0) "Tekan lama item untuk jadikan favorit" else if (tab == 1) "Item yang terakhir kamu pakai" else "${shown.size} item", color = C.TextLo, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp)) }
                                     }
-                                    if (tab >= 2) IconBtn(Ic.Dice, { shown.randomOrNull()?.let { addItem(it) } }, size = 34.dp, modifier = Modifier.padding(start = 6.dp), bg = Color.Transparent)
                                 }
                             }
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             if (library.sections.isEmpty()) {
                                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text("Memuat pustaka…", color = C.TextLo, fontSize = 12.sp) }
                             } else if (shown.isEmpty()) {
@@ -541,7 +604,7 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                                 }
                             } else {
                                 LazyVerticalGrid(
-                                    columns = GridCells.Fixed(4),
+                                    columns = GridCells.Fixed(3),
                                     contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 10.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.weight(1f)
@@ -554,38 +617,76 @@ fun EditorScreen(initial: ImageSource, onBack: () -> Unit) {
                         }
                     } else if (showTransform && stickerSel != null) {
                         TransformPanel(
-                            item = stickerSel, aspect = aspect, thumb = thumbOf(stickerSel),
+                            item = stickerSel, aspect = aspect,
                             onChange = { f -> editor.update(stickerSel.uid, f) },
-                            onToggle = { editor.update(stickerSel.uid) { it.copy(enabled = !it.enabled) } },
-                            onBack = { controlsOpen = false }
+                            onBack = { transformOpen = false }
                         )
                     } else {
-                        TimelinePanel(
-                            items = editor.stack.toList(), selected = editor.selected, thumbOf = { thumbOf(it) },
-                            onSelect = { editor.selected = it; controlsOpen = true },
-                            onToggle = { uid -> editor.update(uid) { it.copy(enabled = !it.enabled) } },
-                            onAdd = { if (!hasImage) notice = "Pilih foto dulu" else panelOpen = true }
+                        LanesPanel(
+                            items = editor.stack.toList(), selected = editor.selected, frame = frame,
+                            onSelect = { uid ->
+                                editor.selected = uid; controlsOpen = true
+                                transformOpen = editor.stack.firstOrNull { it.uid == uid }?.isSticker == true
+                            }
                         )
+                    }
+                }
+
+                // ---- tab bawah
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+                    BottomTab("Photo", Ic.Image, false, Modifier.weight(1f)) { picker.launch("image/*") }
+                    BottomTab("Effects", Ic.Spark, panelOpen && currentSection?.id == "efek", Modifier.weight(1f)) { openSection("efek") }
+                    BottomTab("Filter", Ic.Elements, panelOpen && currentSection?.id == "filter", Modifier.weight(1f)) { openSection("filter") }
+                    BottomTab("Overlay", Ic.Templates, panelOpen && currentSection?.id == "overlay", Modifier.weight(1f)) { openSection("overlay") }
+                    BottomTab("Sticker", Ic.Star, panelOpen && currentSection?.id == "stiker", Modifier.weight(1f)) { openSection("stiker") }
+                    BottomTab("Frame", Ic.Expand, panelOpen && currentSection?.id == "bingkai", Modifier.weight(1f)) { openSection("bingkai") }
+                    BottomTab("Transform", Ic.Move, showTransform, Modifier.weight(1f)) {
+                        if (stickerSel == null) notice = "Pilih stiker di timeline dulu" else { transformOpen = true; panelOpen = false }
                     }
                 }
             }
         }
     }
 
+    // ---- layar Export
     if (showExport) {
-        AlertDialog(
-            onDismissRequest = { showExport = false },
-            containerColor = C.Card, titleContentColor = C.TextHi, textContentColor = C.TextLo,
-            title = { Text("Ekspor", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column {
-                    GradientButton("Simpan ke Galeri", { showExport = false; requestExport(false) }, modifier = Modifier.fillMaxWidth(), icon = Ic.Save, height = 46.dp)
-                    Spacer(Modifier.height(10.dp))
-                    GhostButton("Bagikan", { showExport = false; requestExport(true) }, modifier = Modifier.fillMaxWidth(), icon = Ic.Share, height = 46.dp)
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+            VexBackground()
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBtn(Ic.Back, { if (!exporting) showExport = false }, size = 44.dp, bg = Color.Transparent)
+                    Text("Export", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 8.dp))
                 }
-            },
-            confirmButton = { TextButton(onClick = { showExport = false }) { Text("Tutup", color = C.TextLo) } }
-        )
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                    Spacer(Modifier.height(8.dp))
+                    ExportLabel("Format")
+                    ChipRow(listOf("JPG", "PNG"), if (exportPng) 1 else 0) { exportPng = it == 1 }
+                    Spacer(Modifier.height(22.dp))
+                    ExportLabel("Resolution")
+                    ChipRow(ExportPrefs.RES_LABELS, exportRes) { exportRes = it }
+                    if (ExportPrefs.RES_SIDES[exportRes] > 1600) {
+                        Text("Di atas ukuran kerja foto (maks. 1600 px) hasilnya diperbesar, jadi tidak menambah detail.", color = C.TextLo, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                    }
+                    if (!exportPng) {
+                        Spacer(Modifier.height(22.dp))
+                        ExportLabel("Quality")
+                        LabeledSlider("JPG", exportQuality, { exportQuality = it }, 0.5f..1f, "${(exportQuality * 100).toInt()}%")
+                    }
+                    if (exporting) {
+                        Spacer(Modifier.height(30.dp))
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            ExportRing(Modifier.size(110.dp))
+                            Spacer(Modifier.height(12.dp))
+                            Text("Exporting…", color = Color.White, fontSize = 14.sp)
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GhostButton("Share", { requestExport(true) }, modifier = Modifier.weight(1f), icon = Ic.Share, height = 54.dp)
+                    GradientButton(if (exporting) "Exporting…" else "Export", { requestExport(false) }, modifier = Modifier.weight(1f), icon = Ic.Save, enabled = !exporting, height = 54.dp)
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------ dialog hapus preset & catatan impor
@@ -669,14 +770,52 @@ private fun SlideVisibility(visible: Boolean, modifier: Modifier, content: @Comp
     ) { content() }
 }
 
-// ------------------------------------------------------------------ Timeline lapisan
+// ------------------------------------------------------------------ Bawah: tab, timeline berlajur, transform, export
 
 @Composable
-private fun TimelinePanel(
-    items: List<StackItem>, selected: Long?, thumbOf: (StackItem) -> Int,
-    onSelect: (Long) -> Unit, onToggle: (Long) -> Unit, onAdd: () -> Unit
-) {
-    val rows = items.asReversed()
+private fun BottomTab(label: String, ic: Ic, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon24(ic, tint = if (active) C.Red else Color(0xFFE6E0E0), size = 22.dp)
+        Spacer(Modifier.height(3.dp))
+        Text(label, color = if (active) C.Red else Color(0xFFE6E0E0), fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ExportLabel(text: String) {
+    Text(text, color = C.TextHi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 10.dp))
+}
+
+@Composable
+private fun ExportRing(modifier: Modifier = Modifier) {
+    val t = rememberInfiniteTransition(label = "ring")
+    val a by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "ringAngle")
+    Canvas(modifier) {
+        val wd = 9.dp.toPx()
+        val d = size.minDimension - wd
+        val tl = Offset((size.width - d) / 2f, (size.height - d) / 2f)
+        drawArc(Color(0x33FF1E36), 0f, 360f, false, tl, Size(d, d), style = Stroke(wd, cap = StrokeCap.Round))
+        drawArc(C.Red, a, 110f, false, tl, Size(d, d), style = Stroke(wd, cap = StrokeCap.Round))
+    }
+}
+
+private class Lane(val label: String, val ic: Ic, val kinds: Set<StackItem.Kind>)
+
+private val LANES = listOf(
+    Lane("Photo", Ic.Image, emptySet()),
+    Lane("Effects", Ic.Spark, setOf(StackItem.Kind.EFFECT, StackItem.Kind.PRESET)),
+    Lane("Filter", Ic.Elements, setOf(StackItem.Kind.LUT)),
+    Lane("Overlay", Ic.Templates, setOf(StackItem.Kind.OVERLAY)),
+    Lane("Sticker", Ic.Star, setOf(StackItem.Kind.STICKER)),
+    Lane("Frame", Ic.Expand, setOf(StackItem.Kind.FRAME))
+)
+
+/** Timeline berlajur: tiap kategori satu lajur, tiap lapisan satu belah ketupat. */
+@Composable
+private fun LanesPanel(items: List<StackItem>, selected: Long?, frame: ImageBitmap?, onSelect: (Long) -> Unit) {
     val idx = items.indexOfFirst { it.uid == selected }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -692,118 +831,123 @@ private fun TimelinePanel(
                     }
                 }
                 Box(
-                    Modifier.padding(start = 82.dp, top = 2.dp).align(Alignment.TopStart).clip(RoundedCornerShape(8.dp))
+                    Modifier.padding(start = 84.dp, top = 2.dp).align(Alignment.TopStart).clip(RoundedCornerShape(8.dp))
                         .border(1.5.dp, C.Red, RoundedCornerShape(8.dp)).background(Color(0xFF120809)).padding(horizontal = 12.dp, vertical = 3.dp)
                 ) {
-                    Text(if (idx >= 0) "Layer ${idx + 1}/${items.size}" else "${items.size} layer", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(if (idx >= 0) "Layer ${idx + 1}/${items.size}" else "${items.size} layer", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
-                if (rows.isEmpty()) {
-                    Text("Belum ada lapisan. Ketuk tombol + merah untuk menambah efek.", color = C.TextLo, fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, top = 12.dp, end = 80.dp))
+                if (items.isEmpty()) {
+                    Text("Belum ada lapisan. Pilih tab Effects, Filter, Overlay, Sticker, atau Frame di bawah.", color = C.TextLo, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
                 }
-                rows.forEach { item ->
-                    val sel = item.uid == selected
-                    val th = thumbOf(item)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).height(46.dp), verticalAlignment = Alignment.CenterVertically) {
+                LANES.forEachIndexed { li, lane ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).height(42.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(
-                            Modifier.width(96.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Color(0x22FFFFFF)).padding(horizontal = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+                            Modifier.width(96.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B1517)).padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(Modifier.size(34.dp).clip(CircleShape).clickable { onToggle(item.uid) }, contentAlignment = Alignment.Center) {
-                                Icon24(Ic.Eye, tint = if (item.enabled) Color.White else Color(0x55FFFFFF), size = 24.dp)
-                            }
-                            if (th != 0) Image(painterResource(th), null, Modifier.size(width = 36.dp, height = 28.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop)
-                            else Box(Modifier.size(width = 36.dp, height = 28.dp).clip(RoundedCornerShape(6.dp)).background(BrandBrush))
+                            Icon24(lane.ic, tint = C.TextLo, size = 18.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(lane.label, color = Color.White, fontSize = 13.sp, maxLines = 1)
                         }
                         Spacer(Modifier.width(6.dp))
+                        val laneItems = if (li == 0) emptyList() else items.filter { it.kind in lane.kinds }
                         Box(
                             Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    if (sel) Brush.horizontalGradient(listOf(Color(0xFFB3121F), Color(0xFFE0192B)))
-                                    else Brush.horizontalGradient(listOf(Color(0xFF1E1819), Color(0xFF141011)))
-                                )
-                                .alpha(if (item.enabled) 1f else 0.5f).clickable { onSelect(item.uid) },
+                                .background(if (li == 1 && laneItems.isNotEmpty()) Color(0xFF3A141B) else Color(0xFF1B1517)),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            if (!sel && th != 0) Image(painterResource(th), null, Modifier.fillMaxSize().alpha(0.35f), contentScale = ContentScale.Crop)
-                            Text(item.name, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp, end = 8.dp))
+                            if (li == 0) {
+                                if (frame != null) Image(frame, null, Modifier.fillMaxSize().border(1.5.dp, Color.White, RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                            } else {
+                                Row(Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    laneItems.forEach { it0 ->
+                                        val sel = it0.uid == selected
+                                        Row(Modifier.alpha(if (it0.enabled) 1f else 0.4f).clickable { onSelect(it0.uid) }, verticalAlignment = Alignment.CenterVertically) {
+                                            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                                                Box(
+                                                    Modifier.size(15.dp).rotate(45f)
+                                                        .background(if (sel) C.Red else Color.White)
+                                                        .border(2.dp, if (sel) Color.White else C.Red)
+                                                )
+                                            }
+                                            if (sel) Text(it0.name, color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 2.dp).width(72.dp))
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(76.dp))
+                Spacer(Modifier.height(8.dp))
             }
         }
         // garis playhead merah
         Box(Modifier.padding(start = 112.dp, top = 32.dp).width(2.dp).fillMaxHeight().background(C.Red))
-        // tombol tambah
-        Box(
-            Modifier.align(Alignment.BottomEnd).padding(14.dp).size(56.dp).clip(CircleShape).background(Color(0xCC0B0809))
-                .border(2.dp, C.Red, CircleShape).clickable(onClick = onAdd),
-            contentAlignment = Alignment.Center
-        ) { Icon24(Ic.Plus, tint = C.Red, size = 28.dp) }
     }
 }
 
-// ------------------------------------------------------------------ Move & Transform (stiker)
-
+/** Move & Transform untuk stiker: posisi X/Y, ukuran, rotasi, opasitas. */
 @Composable
-private fun TransformPanel(
-    item: StackItem, aspect: Float, thumb: Int,
-    onChange: ((StackItem) -> StackItem) -> Unit, onToggle: () -> Unit, onBack: () -> Unit
-) {
+private fun TransformPanel(item: StackItem, aspect: Float, onChange: ((StackItem) -> StackItem) -> Unit, onBack: () -> Unit) {
     val w = 1080f
+    val hh = w / aspect
     val xv = (item.posX + 1f) / 2f * w
-    val yv = (1f - item.posY) / 2f * (w / aspect)
-    val zv = item.rotation * 180f / PI.toFloat()
+    val yv = (1f - item.posY) / 2f * hh
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Ic.Back, onBack, size = 40.dp, bg = Color.Transparent)
-            Text("Move & Transform", color = C.TextHi, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            Text("Move & Transform", color = C.TextHi, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f).padding(start = 8.dp))
         }
-        Row(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                LabeledSlider("Opasitas", item.intensity, { v -> onChange { it.copy(intensity = v) } }, 0f..1f, "${(item.intensity * 100).toInt()}%")
-                LabeledSlider("Ukuran", item.size, { v -> onChange { it.copy(size = v) } }, 0.05f..1.5f, "${(item.size * 100).toInt()}%")
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        Modifier.height(62.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x14FFFFFF)).padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).clickable(onClick = onToggle), contentAlignment = Alignment.Center) {
-                            Icon24(Ic.Eye, tint = if (item.enabled) Color.White else Color(0x55FFFFFF), size = 24.dp)
-                        }
-                        if (thumb != 0) Image(painterResource(thumb), null, Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Fit)
-                    }
-                    ScrubTile(String.format(Locale.US, "%.2f", xv), "X", Modifier.weight(1f)) { dx -> onChange { it.copy(posX = (it.posX + dx / 300f).coerceIn(-1.3f, 1.3f)) } }
-                    ScrubTile(String.format(Locale.US, "%.2f", yv), "Y", Modifier.weight(1f)) { dx -> onChange { it.copy(posY = (it.posY - dx / 300f).coerceIn(-1.3f, 1.3f)) } }
-                    ScrubTile(String.format(Locale.US, "%.1f°", zv), "Z", Modifier.weight(1f)) { dx -> onChange { it.copy(rotation = it.rotation + dx * 0.01f) } }
-                }
-                Text("Seret kotak X, Y, Z ke kiri atau kanan, atau geser dan cubit stiker di preview.", color = C.TextLo, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Text("Position", color = C.TextLo, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Stepper("X", String.format(Locale.US, "%.0f", xv), Modifier.weight(1f),
+                    { onChange { it.copy(posX = (it.posX - 10f / (w / 2f)).coerceIn(-1.3f, 1.3f)) } },
+                    { onChange { it.copy(posX = (it.posX + 10f / (w / 2f)).coerceIn(-1.3f, 1.3f)) } })
+                Stepper("Y", String.format(Locale.US, "%.0f", yv), Modifier.weight(1f),
+                    { onChange { it.copy(posY = (it.posY + 10f / (hh / 2f)).coerceIn(-1.3f, 1.3f)) } },
+                    { onChange { it.copy(posY = (it.posY - 10f / (hh / 2f)).coerceIn(-1.3f, 1.3f)) } })
             }
-            Spacer(Modifier.width(10.dp))
-            Column(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x14FFFFFF)).padding(4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                IconBtn(Ic.Move, { onChange { it.copy(posX = 0f, posY = 0f) } }, size = 42.dp, bg = Color.Transparent, tint = C.RedHi)
-                IconBtn(Ic.Reset, { onChange { it.copy(rotation = it.rotation + PI.toFloat() / 2f) } }, size = 42.dp, bg = Color.Transparent)
-                IconBtn(Ic.Expand, { onChange { it.copy(size = 0.30f) } }, size = 42.dp, bg = Color.Transparent)
+            Spacer(Modifier.height(8.dp))
+            LabeledSlider("Scale", item.size, { v -> onChange { it.copy(size = v) } }, 0.05f..1.5f, String.format(Locale.US, "%.2f", item.size / 0.30f))
+            LabeledSlider("Rotation", item.rotation, { v -> onChange { it.copy(rotation = v) } }, -PI.toFloat()..PI.toFloat(), "${(item.rotation * 180f / PI.toFloat()).toInt()}°")
+            LabeledSlider("Opacity", item.intensity, { v -> onChange { it.copy(intensity = v) } }, 0f..1f, "${(item.intensity * 100).toInt()}%")
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GhostButton("Center", { onChange { it.copy(posX = 0f, posY = 0f) } }, modifier = Modifier.weight(1f), height = 38.dp)
+                GhostButton("Reset", { onChange { it.copy(size = 0.30f, rotation = 0f, intensity = 1f) } }, modifier = Modifier.weight(1f), height = 38.dp)
             }
         }
     }
 }
 
 @Composable
-private fun ScrubTile(value: String, label: String, modifier: Modifier, onDrag: (Float) -> Unit) {
-    val cb = rememberUpdatedState(onDrag)
-    Column(
-        modifier.height(62.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x14FFFFFF))
-            .pointerInput(Unit) { detectHorizontalDragGestures { change, dx -> change.consume(); cb.value(dx) } },
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-    ) {
-        Text(value, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-        Text(label, color = C.TextLo, fontSize = 13.sp)
+private fun Stepper(label: String, value: String, modifier: Modifier, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(modifier.height(42.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x14FFFFFF)), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(42.dp).clickable(onClick = onMinus), contentAlignment = Alignment.Center) { Text("−", color = Color.White, fontSize = 20.sp) }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(label, color = C.TextLo, fontSize = 9.sp)
+        }
+        Box(Modifier.size(42.dp).clickable(onClick = onPlus), contentAlignment = Alignment.Center) { Text("+", color = Color.White, fontSize = 20.sp) }
     }
+}
+
+private fun cropToRatio(b: Bitmap, r: Float): Bitmap {
+    if (r <= 0f) return b
+    val cur = b.width.toFloat() / b.height
+    if (kotlin.math.abs(cur - r) < 0.01f) return b
+    val nw: Int; val nh: Int
+    if (cur > r) { nh = b.height; nw = (b.height * r).toInt() } else { nw = b.width; nh = (b.width / r).toInt() }
+    val x = ((b.width - nw) / 2).coerceAtLeast(0); val y = ((b.height - nh) / 2).coerceAtLeast(0)
+    return Bitmap.createBitmap(b, x, y, nw.coerceIn(1, b.width - x), nh.coerceIn(1, b.height - y))
+}
+
+private fun scaleLong(b: Bitmap, target: Int): Bitmap {
+    if (target <= 0) return b
+    val m = maxOf(b.width, b.height)
+    if (m == target) return b
+    val s = target.toFloat() / m
+    return Bitmap.createScaledBitmap(b, (b.width * s).toInt().coerceAtLeast(1), (b.height * s).toInt().coerceAtLeast(1), true)
 }

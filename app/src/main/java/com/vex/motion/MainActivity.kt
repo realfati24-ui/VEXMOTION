@@ -19,9 +19,12 @@ import androidx.compose.runtime.setValue
 import com.vex.motion.ui.EditorScreen
 import com.vex.motion.ui.HomeScreen
 import com.vex.motion.ui.ImageSource
+import com.vex.motion.ui.NewProjectScreen
 import com.vex.motion.ui.VexTheme
+import com.vex.motion.ui.VideoEditorScreen
+import android.net.Uri
 
-/** Satu-satunya Activity: Beranda -> Editor. Tidak ada login atau akun. */
+/** Satu-satunya Activity: Beranda -> New Project -> Editor. Tidak ada login atau akun. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,25 +32,37 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class Nav(val creating: Boolean = false, val source: ImageSource? = null, val videoUri: Uri? = null)
+
 @Composable
 private fun AppRoot() {
-    var source by remember { mutableStateOf<ImageSource?>(null) }
+    var nav by remember { mutableStateOf(Nav()) }
     AnimatedContent(
-        targetState = source,
+        targetState = nav,
         transitionSpec = {
-            if (targetState != null) {   // BUKA editor: membesar sambil muncul
+            if (targetState.source != null || targetState.videoUri != null) {   // BUKA editor
                 (fadeIn(tween(380)) + scaleIn(tween(380), initialScale = 0.92f)) togetherWith fadeOut(tween(220))
-            } else {                      // TUTUP editor: kembali ke beranda
+            } else if (initialState.source != null || initialState.videoUri != null) {   // TUTUP editor
                 fadeIn(tween(320)) togetherWith (fadeOut(tween(260)) + scaleOut(tween(260), targetScale = 1.06f))
+            } else {
+                fadeIn(tween(260)) togetherWith fadeOut(tween(200))
             }
         },
         label = "root"
-    ) { s ->
-        if (s == null) {
-            HomeScreen(onPick = { source = it })
+    ) { n ->
+        val s = n.source
+        val v = n.videoUri
+        if (v != null) {
+            BackHandler { nav = Nav() }
+            VideoEditorScreen(uri = v, onBack = { nav = Nav() })
+        } else if (s != null) {
+            BackHandler { nav = Nav() }
+            EditorScreen(initial = s, onBack = { nav = Nav() })
+        } else if (n.creating) {
+            BackHandler { nav = Nav() }
+            NewProjectScreen(onBack = { nav = Nav() }, onCreate = { nav = Nav(source = it) })
         } else {
-            BackHandler { source = null }
-            EditorScreen(initial = s, onBack = { source = null })
+            HomeScreen(onPick = { nav = Nav(source = it) }, onNew = { nav = Nav(creating = true) }, onPickVideo = { nav = Nav(videoUri = it) })
         }
     }
 }

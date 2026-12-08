@@ -19,7 +19,7 @@ object Exporter {
     private const val FOLDER = "VexMotion"
 
     @Throws(IOException::class)
-    fun saveToGallery(ctx: Context, bmp: Bitmap, png: Boolean = false): Uri {
+    fun saveToGallery(ctx: Context, bmp: Bitmap, png: Boolean = false, quality: Int = 95): Uri {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val name = "VexMotion_$stamp." + if (png) "png" else "jpg"
         val mime = if (png) "image/png" else "image/jpeg"
@@ -42,7 +42,7 @@ object Exporter {
             ?: throw IOException("Galeri menolak file baru")
         try {
             val ok = cr.openOutputStream(uri)?.use { out ->
-                bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, out)
+                bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, quality.coerceIn(50, 100), out)
             } ?: throw IOException("Tidak bisa menulis ke Galeri")
             if (!ok) throw IOException("Gagal mengompres gambar")
             if (Build.VERSION.SDK_INT >= 29) {
