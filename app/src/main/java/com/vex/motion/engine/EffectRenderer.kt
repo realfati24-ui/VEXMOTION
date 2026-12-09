@@ -131,6 +131,14 @@ class EffectRenderer(
 
     fun setPresets(list: List<FxPreset>) { presets = list.associateBy { it.id }; requestRender() }
 
+    /** Color grading global (dipasang setelah semua lapisan). Urutan: exposure, contrast, saturation, highlights, shadows, temperature; masing-masing -100..100. */
+    @Volatile private var grade: FloatArray = FloatArray(6)
+    @Volatile private var gradeFailed = false
+    fun setGrade(values: FloatArray) {
+        grade = FloatArray(6) { i -> (values.getOrElse(i) { 0f } / 100f).coerceIn(-1f, 1f) }
+        requestRender()
+    }
+
     /** Render seluruh stack pada resolusi penuh; callback di main thread. */
     fun capture(callback: (Bitmap?, String?) -> Unit) {
         val prev = captureReq
@@ -297,6 +305,19 @@ class EffectRenderer(
                     }
                 }
             }
+            val g = grade
+            if (!gradeFailed && g.any { it != 0f }) {
+                try {
+                    val target = if (cur == 0) 1 else 0
+                    renderGrade(g, input, target, rw, rh)
+                    input = fboTex[target]; cur = target
+                    ranPass = true
+                } catch (e: Throwable) {
+                    gradeFailed = true
+                    runCatching { GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0) }
+                    report("Color grading dimatikan: ${e.message ?: e.javaClass.simpleName}")
+                }
+            }
         }
         animatedNow = anim && cap == null
 
@@ -387,6 +408,25 @@ class EffectRenderer(
                 }
             }
         }
+        val err = GLES20.glGetError()
+        if (err != GLES20.GL_NO_ERROR) throw IllegalStateException("GL error 0x${err.toString(16)}")
+    }
+
+    /** Satu pass color grading: input -> fbo[target]. */
+    private fun renderGrade(g: FloatArray, input: Int, target: Int, rw: Int, rh: Int) {
+        val prog = program("shaders/grade_adjust.frag")
+        clearGlErrors()
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo[target])
+        GLES20.glViewport(0, 0, rw, rh)
+        GLES20.glUseProgram(prog)
+        bindInput(prog, input)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uExposure"), g[0])
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uContrast"), g[1])
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uSaturation"), g[2])
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uHighlights"), g[3])
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uShadows"), g[4])
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "uTemperature"), g[5])
+        drawQuad(prog)
         val err = GLES20.glGetError()
         if (err != GLES20.GL_NO_ERROR) throw IllegalStateException("GL error 0x${err.toString(16)}")
     }

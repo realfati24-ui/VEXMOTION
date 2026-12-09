@@ -4,7 +4,7 @@ Editor foto berbasis GPU (OpenGL ES 2.0) untuk Android. **Tanpa login, tanpa aku
 Foto tidak pernah keluar dari perangkat.
 
 ## Tampilan
-Tema hitam-merah bergaya kaca: Beranda dengan sapaan, New Project (nama, resolusi, rasio), editor dengan timeline berlajur, Effects Library, Move & Transform untuk stiker, dan layar Export.
+Tema hitam-merah bergaya kaca: Beranda (New Project, Templates, Projects, Tutorials, Settings, Your Projects), editor dengan baris kontrol, timeline lapisan, panel Effects, dan Move & Transform untuk stiker.
 
 ## Fitur
 - Beranda baru dengan galeri efek yang bergerak, animasi buka-tutup antar layar, panel bawah yang bisa dilipat
@@ -45,7 +45,7 @@ Skrip Python di `tools/` (butuh `numpy`, `opencv-python`, `Pillow`). Jalankan da
 ```
 engine/   EffectRenderer (GL), GlUtil, ImageLoader, Exporter, StackItem, StackSerializer
 effects/  PresetCatalog, PresetImporter, PresetExporter, MediaCatalog, Library (gabungan seluruh pustaka), EffectCatalog
-ui/       HomeScreen, EditorScreen, EditorState (undo/redo), Components, Icons, Theme
+ui/       HomeScreen, NewProjectScreen, EditorScreen (+EditorTimeline, EditorPanels, ExportScreen), EditorState (undo/redo), Components, RefComponents, Icons, Theme
 data/     Prefs (favorit, terbaru), UserPresets (preset hasil impor)
 ```
 
@@ -55,16 +55,17 @@ GitHub membuat APK debug yang sudah ditandatangani debug key dan bisa langsung d
 Unduh dari **Actions → run terbaru → Artifacts → VexMotion-APK**.
 Push tag `v1.0` dan seterusnya untuk otomatis membuat halaman **Releases** berisi APK.
 
-## Video editing (added)
 
-VEXMOTION now includes a separate basic video workflow alongside the existing image-effects editor:
+## Desain baru (mengikuti gambar referensi)
+Alur: Home -> New Project -> Editor (preview, transport, timeline 5 track, toolbar) -> panel Effects Library / Move & Transform / Color Grading -> Export.
+- Color Grading memakai satu pass shader tambahan (`assets/shaders/grade_adjust.frag`) setelah semua lapisan.
+- Export memilih resolusi (sisi panjang 1280/1920/2560/3840), format JPG/PNG, dan kualitas JPG.
+- Track Audio/Text belum berfungsi (mesin ini berbasis foto); Anchor Point dan Frame Rate masih sebatas UI/info proyek.
 
-- Import a video from Android's document picker (`video/*`, including compatible MP4/MOV files).
-- Preview and play/pause the selected clip using Media3 ExoPlayer.
-- Set the trim start and end positions and jump the trim handles to the current playback position.
-- Mute or retain the clip audio.
-- Render the selected range to MP4 using Media3 Transformer and save it to `Movies/VexMotion` in the device gallery.
-
-This is the first functional video-editing foundation. It does not yet provide a multi-clip video timeline, keyframed video effects, transitions, advanced audio mixing, or a full compositing render pipeline. Those require additional video-engine work; the existing image effect stack is still image-based.
-
-Build dependencies added: Media3 ExoPlayer, UI, Transformer, and Effect (1.4.1).
+## Video
+- Impor foto atau video (picker sistem). Video dibuka lewat `engine/VideoSource` (MediaMetadataRetriever).
+- Preview: frame video diberikan ke `EffectRenderer`, jadi semua efek, LUT, overlay, stiker, dan color grading berlaku. Geser timeline = lompat ke frame; tombol putar = frame + audio (kecepatan frame tergantung perangkat).
+- Trim: seret pegangan putih kiri/kanan di track Video. Ekspor hanya rentang itu.
+- Audio: tombol Audio atau track Audio = mute/unmute suara asli.
+- Ekspor: `engine/VideoExporter`, MP4 H.264, audio AAC disalin tanpa re-encode (audio non-AAC dilewati dengan catatan). Hasil ke Galeri > Movies/VexMotion.
+- Batas: satu klip, tanpa split/multi-klip, tanpa teks, tanpa kecepatan. Ekspor lebih lambat dari waktu nyata (frame per frame).

@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.dp
 
 enum class Ic {
     Back, Right, Undo, Redo, Close, Star, StarOutline, Share, Save, Eye, Trash, Up, Down, Copy, Power, Dice, Plus, Search, Spark, Image, Reset, Book,
-    Home, HomeFill, Templates, Folder, Cap, Gear, Crown, Elements, Expand, Bookmark, BookmarkFill, Play, Prev, Next, Move, Upload
+    Home, HomeFill, Templates, Folder, Cap, Gear, Crown, Elements, Expand, Bookmark, BookmarkFill, Play, Prev, Next, Move, Upload,
+    Music, Video, TextT, Shapes, Wand, Transform, Floppy, Compare, Pause, Minus, Palette, Check
 }
 
 /** Ikon vektor digambar manual (tanpa dependensi material-icons). Grid 24x24. */
@@ -144,6 +145,40 @@ fun Icon24(ic: Ic, modifier: Modifier = Modifier, tint: Color = C.TextHi, size: 
                 poly(6f, 9f, 3f, 12f, 6f, 15f); poly(18f, 9f, 21f, 12f, 18f, 15f)
             }
             Ic.Upload -> { line(12f, 15f, 12f, 4f); poly(8f, 8f, 12f, 4f, 16f, 8f); poly(5f, 12f, 5f, 20f, 19f, 20f, 19f, 12f) }
+            Ic.Music -> {
+                poly(9f, 17f, 9f, 5f, 19f, 3f, 19f, 15f)
+                drawCircle(tint, 2.6f * u, o(6.8f, 17.5f), style = st); drawCircle(tint, 2.6f * u, o(16.8f, 15.5f), style = st)
+            }
+            Ic.Video -> {
+                drawRoundRect(tint, o(3f, 6.5f), Size(12.5f * u, 11f * u), CornerRadius(2.5f * u), style = st)
+                poly(15.5f, 10.5f, 21f, 7.5f, 21f, 16.5f, 15.5f, 13.5f)
+            }
+            Ic.TextT -> { line(5f, 6f, 19f, 6f); line(12f, 6f, 12f, 19f); line(9f, 19f, 15f, 19f) }
+            Ic.Shapes -> {
+                drawCircle(tint, 4.6f * u, o(8.5f, 9f), style = st)
+                drawRoundRect(tint, o(11f, 11f), Size(9f * u, 9f * u), CornerRadius(2f * u), style = st)
+            }
+            Ic.Wand -> {
+                line(4f, 20f, 14f, 10f)
+                line(17f, 3.5f, 17f, 8.5f); line(14.5f, 6f, 19.5f, 6f)
+                line(19.5f, 12f, 19.5f, 15.5f); line(17.7f, 13.7f, 21.3f, 13.7f)
+            }
+            Ic.Transform -> { poly(7f, 3f, 7f, 17f, 21f, 17f); poly(3f, 7f, 17f, 7f, 17f, 21f) }
+            Ic.Floppy -> {
+                poly(5f, 4f, 16f, 4f, 20f, 8f, 20f, 20f, 5f, 20f, 5f, 4f)
+                poly(8f, 4f, 8f, 9f, 15f, 9f, 15f, 4f); poly(8f, 20f, 8f, 14f, 16f, 14f, 16f, 20f)
+            }
+            Ic.Compare -> {
+                drawRoundRect(tint, o(3f, 5f), Size(18f * u, 14f * u), CornerRadius(3f * u), style = st)
+                line(12f, 5f, 12f, 19f)
+            }
+            Ic.Pause -> { line(9f, 5f, 9f, 19f); line(15f, 5f, 15f, 19f) }
+            Ic.Minus -> line(5f, 12f, 19f, 12f)
+            Ic.Palette -> {
+                drawCircle(tint, 8.5f * u, o(12f, 12f), style = st)
+                drawCircle(tint, 1.4f * u, o(8.5f, 10f)); drawCircle(tint, 1.4f * u, o(12.5f, 7.5f)); drawCircle(tint, 1.4f * u, o(16f, 11f))
+            }
+            Ic.Check -> poly(5f, 12.5f, 10f, 17.5f, 19f, 7f)
             Ic.Book -> {
                 drawRoundRect(tint, o(5f, 4f), Size(14f * u, 16f * u), CornerRadius(2.5f * u), style = st)
                 line(9f, 4f, 9f, 20f); line(12f, 9f, 16f, 9f); line(12f, 13f, 16f, 13f)

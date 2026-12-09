@@ -42,7 +42,7 @@ object Exporter {
             ?: throw IOException("Galeri menolak file baru")
         try {
             val ok = cr.openOutputStream(uri)?.use { out ->
-                bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, quality.coerceIn(50, 100), out)
+                bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, quality.coerceIn(30, 100), out)
             } ?: throw IOException("Tidak bisa menulis ke Galeri")
             if (!ok) throw IOException("Gagal mengompres gambar")
             if (Build.VERSION.SDK_INT >= 29) {
@@ -57,9 +57,46 @@ object Exporter {
         return uri
     }
 
+
+    /** Salin file MP4 hasil ekspor ke Galeri (Movies/VexMotion). Dipanggil dari background thread. */
+    @Throws(IOException::class)
+    fun saveVideoToGallery(ctx: Context, file: File): Uri {
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val name = "VexMotion_$stamp.mp4"
+        val cr = ctx.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            if (Build.VERSION.SDK_INT >= 29) {
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/" + FOLDER)
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), FOLDER)
+                if (!dir.exists() && !dir.mkdirs()) throw IOException("Folder Movies tidak bisa dibuat")
+                @Suppress("DEPRECATION")
+                put(MediaStore.Video.Media.DATA, File(dir, name).absolutePath)
+            }
+        }
+        val uri = cr.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: throw IOException("Galeri menolak file baru")
+        try {
+            file.inputStream().use { input ->
+                cr.openOutputStream(uri)?.use { out -> input.copyTo(out) } ?: throw IOException("Tidak bisa menulis ke Galeri")
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                cr.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+            }
+        } catch (e: Throwable) {
+            runCatching { cr.delete(uri, null, null) }
+            if (e is IOException) throw e
+            throw IOException(e.message ?: e.javaClass.simpleName)
+        }
+        return uri
+    }
+
     fun share(ctx: Context, uri: Uri) {
         val send = Intent(Intent.ACTION_SEND).apply {
-            type = "image/jpeg"
+            type = ctx.contentResolver.getType(uri) ?: "image/jpeg"
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

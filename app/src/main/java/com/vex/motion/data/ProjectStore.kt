@@ -19,7 +19,7 @@ class ProjectStore(ctx: Context) {
 
     fun add(uri: String, w: Int, h: Int, name: String? = null): Project {
         val n = sp.getInt("counter", 0) + 1
-        val pr = Project(uri, w, h, System.currentTimeMillis(), name?.trim()?.takeIf { it.isNotEmpty() } ?: "Project $n")
+        val pr = Project(uri, w, h, System.currentTimeMillis(), name?.takeIf { it.isNotBlank() } ?: "Project $n")
         save(listOf(pr) + all().filter { it.uri != uri }.take(199))
         sp.edit().putInt("counter", n).apply()
         return pr

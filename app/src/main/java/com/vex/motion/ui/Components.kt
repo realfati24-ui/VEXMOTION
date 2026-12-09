@@ -132,48 +132,39 @@ fun UnderlineTab(text: String, selected: Boolean, onClick: () -> Unit, modifier:
     }
 }
 
-/** Kartu item pustaka: gambar dengan nama di bagian bawah. Ketuk = tambah, tekan lama = favorit. */
+/** Kartu item pustaka. Ketuk = tambah, tekan lama = favorit. */
 @Composable
 fun LibCard(item: LibItem, favorite: Boolean, onTap: () -> Unit, onLong: () -> Unit, modifier: Modifier = Modifier, inStack: Boolean = false) {
     val shape = RoundedCornerShape(14.dp)
-    Box(
-        modifier.aspectRatio(1.05f).clip(shape).background(C.Surface)
-            .border(if (inStack) 1.5.dp else 1.dp, if (inStack) C.Red else Color(0x1AFFFFFF), shape)
+    Column(
+        modifier.clip(shape).background(if (inStack) Color(0xFF2A1418) else Color(0xFF141113))
+            .border(if (inStack) 1.5.dp else 1.dp, if (inStack) C.Red else Color(0x14FFFFFF), shape)
             .pointerInput(item.key) { detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (item.thumb != 0) {
-            val fit = item.kind == StackItem.Kind.STICKER
-            Image(
-                painterResource(item.thumb), item.name,
-                Modifier.fillMaxSize().padding(if (fit) 14.dp else 0.dp),
-                contentScale = if (fit) ContentScale.Fit else ContentScale.Crop
-            )
-        } else {   // preset impor: gambar dari file bila sudah dibuat, kalau belum kotak gradasi
-            val path = item.thumbPath
-            val bmp by produceState<ImageBitmap?>(null, path) {
-                value = if (path == null) null else withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() }
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp)).background(C.Surface)) {
+            if (item.thumb != 0) {
+                val fit = item.kind == StackItem.Kind.STICKER
+                Image(
+                    painterResource(item.thumb), item.name,
+                    Modifier.fillMaxSize().padding(if (fit) 6.dp else 0.dp),
+                    contentScale = if (fit) ContentScale.Fit else ContentScale.Crop
+                )
+            } else {   // preset impor: gambar dari file bila sudah dibuat, kalau belum kotak gradasi
+                val path = item.thumbPath
+                val bmp by produceState<ImageBitmap?>(null, path) {
+                    value = if (path == null) null else withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() }
+                }
+                val b = bmp
+                if (b != null) Image(b, item.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else Box(Modifier.fillMaxSize().background(BrandBrush), contentAlignment = Alignment.Center) { Icon24(Ic.Spark, tint = Color.White, size = 22.dp) }
             }
-            val b = bmp
-            if (b != null) Image(b, item.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Box(Modifier.fillMaxSize().background(BrandBrush), contentAlignment = Alignment.Center) { Icon24(Ic.Spark, tint = Color.White, size = 26.dp) }
+            if (favorite) Box(Modifier.align(Alignment.TopEnd).padding(4.dp)) { Icon24(Ic.Star, tint = C.Gold, size = 14.dp) }
         }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD000000)))).padding(top = 14.dp, bottom = 5.dp, start = 4.dp, end = 4.dp)) {
-            Text(item.name, color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        }
-        if (favorite) Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) { Icon24(Ic.Star, tint = C.Gold, size = 15.dp) }
+        Text(item.name, color = C.TextHi, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 1.dp))
     }
-}
-
-/** Chip persegi bulat kecil (filter kategori). */
-@Composable
-fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(8.dp)
-    Box(
-        modifier.clip(shape).background(if (selected) Color(0xFF8E1220) else Color(0xFF1A1416))
-            .border(1.dp, if (selected) C.Red else Color(0x22FFFFFF), shape)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
-    ) { Text(text, color = if (selected) Color.White else C.TextLo, fontSize = 12.sp, maxLines = 1) }
 }
 
 /** Slider merah dengan label di kiri. */
@@ -217,6 +208,13 @@ suspend fun decodeThumb(ctx: Context, uri: String, target: Int = 360): Bitmap? =
         while (bounds.outWidth / (s * 2) >= target && bounds.outHeight / (s * 2) >= target) s *= 2
         val o = BitmapFactory.Options().apply { inSampleSize = s }
         ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, o) }
+    }.getOrNull() ?: runCatching {
+        // bukan gambar: coba sebagai video (frame pertama)
+        val mmr = android.media.MediaMetadataRetriever()
+        try {
+            mmr.setDataSource(ctx, Uri.parse(uri))
+            mmr.getFrameAtTime(0L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+        } finally { runCatching { mmr.release() } }
     }.getOrNull()
 }
 
