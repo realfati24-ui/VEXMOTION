@@ -133,3 +133,10 @@ document model and both renderers, the camera is built as five built-in effect p
 - RISK: unbuilt, and the shaders were never put through naga. A built-in package that fails to load normally panics
   when the catalogue is built, so `catalogue.rs` now leaves out any `concat.camera-*` package that fails instead of
   crashing. Run `cargo test -p concat-effects` and `cargo test -p concat-render`; when they pass, delete that guard.
+
+## CI fix - scripts not executable (2026-12-10)
+
+`src/scripts/ffmpeg-mobile.sh` failed with "Permission denied" (exit 126): the zip lost the executable bit on the way
+into GitHub. `mobile.yml` now runs a "Make the scripts executable" step after each checkout (every `*.sh`, `*.py`
+and `gradlew`), which also covers the scripts that call each other. If the repository is used from a machine with git,
+the bit can be kept in the index too: `git update-index --chmod=+x src/scripts/*.sh scripts/ci/*.sh scripts/*.sh android-native/*.sh android-native/gradlew`.
