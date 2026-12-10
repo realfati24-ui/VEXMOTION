@@ -103,7 +103,7 @@ dependencies {
 }
 
 // The app's words: the same locale files the desktop reads
-// (src/crates/concat/locales), turned into Android string resources at
+// (android-native/locales), turned into Android string resources at
 // build time, so both apps speak the same 27 languages from one set of
 // translations. A key `area.name` is R.string.area_name; `{0}` is the first
 // argument of getString/stringResource. Only the keys the Kotlin asks for
@@ -163,8 +163,7 @@ abstract class ConcatLocales : DefaultTask() {
         val missing = wanted.filter { english[it] !is String }
         if (missing.isNotEmpty()) {
             throw GradleException(
-                "no English for ${missing.joinToString()}: add it to src/crates/concat/locales/en.json " +
-                    "and run scripts/locales.py"
+                "no English for ${missing.joinToString()}: add it to android-native/locales/en.json"
             )
         }
         val out = outputDir.get().asFile
@@ -177,7 +176,7 @@ abstract class ConcatLocales : DefaultTask() {
             @Suppress("UNCHECKED_CAST")
             val name = ((data["_"] as? Map<String, Any>)?.get("name") as? String) ?: code
             languages += code to name
-            val body = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Made from src/crates/concat/locales/$code.json by the concatLocales task: edit that file. -->\n<resources>\n")
+            val body = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Made from android-native/locales/$code.json by the concatLocales task: edit that file. -->\n<resources>\n")
             for (key in wanted) {
                 val value = data[key] as? String ?: continue
                 val formatted = Regex("""\{\d+\}""").containsMatchIn(english[key] as String)
@@ -204,7 +203,7 @@ abstract class ConcatLocales : DefaultTask() {
 }
 
 val concatLocales = tasks.register<ConcatLocales>("concatLocales") {
-    locales.set(rootProject.layout.projectDirectory.dir("../src/crates/concat/locales"))
+    locales.set(rootProject.layout.projectDirectory.dir("locales"))
     kotlin.from(layout.projectDirectory.dir("src/main/java"), layout.projectDirectory.dir("src/native/java"))
     outputDir.set(layout.buildDirectory.dir("generated/concatLocales/res"))
 }

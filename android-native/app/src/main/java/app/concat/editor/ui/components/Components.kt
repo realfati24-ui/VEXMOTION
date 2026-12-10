@@ -275,8 +275,14 @@ fun ToolButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 24.dp)
-        Spacer(Modifier.height(6.dp))
+        // The active tool sits on a soft crimson pill; the rest on nothing.
+        Box(
+            Modifier.size(width = 40.dp, height = 28.dp)
+                .clip(RoundedCornerShape(Radii.md))
+                .background(if (active) ConcatColors.accentSoft else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) { ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 22.dp) }
+        Spacer(Modifier.height(3.dp))
         Text(
             label,
             style = ConcatType.caption,

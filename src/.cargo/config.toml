@@ -12,7 +12,3 @@
 # profile - it was silently switching off the `quick` profile's
 # incremental, which is the one build that wants it.
 
-# `cargo dev`: the window, built to try a change in. See `[profile.quick]`
-# in Cargo.toml for what it is and why it is quick.
-[alias]
-dev = "run --bin concat --profile quick"

@@ -109,10 +109,13 @@ import kotlinx.coroutines.delay
 private enum class Menu { Root, Audio, Text }
 
 /** A tool's options, open above the toolbar. */
-private enum class Panel { Speed, Volume, Opacity, Fade, Crop, Mask, Animation, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover }
+/** The category the Camera 3D packages sit under (their manifests' `category`). */
+private const val CAMERA_CATEGORY = "Camera 3D"
+
+private enum class Panel { Speed, Volume, Opacity, Fade, Crop, Mask, Animation, Keyframes, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover }
 
 /** The panels that belong to the selected clip, closed when it is let go. */
-private val CLIP_PANELS = setOf(Panel.Speed, Panel.Volume, Panel.Opacity, Panel.Fade, Panel.Crop, Panel.Mask, Panel.Animation, Panel.TextEdit, Panel.Effects, Panel.Filters)
+private val CLIP_PANELS = setOf(Panel.Speed, Panel.Volume, Panel.Opacity, Panel.Fade, Panel.Crop, Panel.Mask, Panel.Animation, Panel.Keyframes, Panel.TextEdit, Panel.Effects, Panel.Filters)
 
 /** One tool of the bottom toolbar. */
 private class Tool(val icon: ImageVector, val label: String, val enabled: Boolean = true, val active: Boolean = false, val onClick: () -> Unit)
@@ -164,6 +167,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     if (panel != null) shownPanel = panel
     var catalogueShelf by remember { mutableStateOf<Shelf?>(null) }
     var catalogueAdjust by remember { mutableStateOf(false) }
+    var catalogueCategory by remember { mutableStateOf<String?>(null) }
     var exporting by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
@@ -264,7 +268,12 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                     val roomW = maxWidth - 24.dp
                     val roomH = maxHeight
                     val (w, h) = if (roomW / roomH > aspect) Pair(roomH * aspect, roomH) else Pair(roomW, roomW / aspect)
-                    Box(Modifier.size(w, h).background(Color.Black)) {
+                    Box(
+                        Modifier.size(w, h)
+                            .clip(RoundedCornerShape(Radii.sm))
+                            .background(Color.Black)
+                            .border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.sm)),
+                    ) {
                         PreviewSurface(model, Modifier.fillMaxSize())
                         if (ui.previewSlower) SlowerPreviewNote(Modifier.align(Alignment.BottomCenter))
                         PreviewOverlay(
@@ -360,6 +369,19 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                 Panel.Crop -> selected?.let { CropPanel(it, { patch -> model.setLook(R.string.clipInspector_crop, patch) }, close) }
                                 Panel.Mask -> selected?.let { MaskPanel(it, { patch -> model.setLook(R.string.mask_title, patch) }, close) }
                                 Panel.Animation -> selected?.let { AnimationPanel(it, { patch -> model.setLook(R.string.phoneClipLook_animation, patch) }, close) }
+                                Panel.Keyframes -> selected?.let { clip ->
+                                    val fps = view?.fps ?: 30.0
+                                    KeyframePanel(
+                                        clip = clip,
+                                        at = ((ui.position - clip.start) / clip.duration.coerceAtLeast(1e-6)).coerceIn(0.0, 1.0),
+                                        tolerance = 0.5 / (fps * clip.duration.coerceAtLeast(1e-6)),
+                                        onEase = model::setKeyEase,
+                                        onToggle = model::toggleKeyframe,
+                                        onPrev = { model.jumpToKey(false) },
+                                        onNext = { model.jumpToKey(true) },
+                                        onClose = close,
+                                    )
+                                }
                                 Panel.TextNew -> TextPanel(null, { c, s, col, wt -> model.saveText(null, c, s, col, wt) }, close)
                                 Panel.TextEdit -> selected?.let { clip ->
                                     TextPanel(
@@ -432,6 +454,11 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                 catalogueAdjust = adjust
                                 catalogueShelf = shelf
                             },
+                            camera = {
+                                catalogueAdjust = false
+                                catalogueCategory = CAMERA_CATEGORY
+                                catalogueShelf = Shelf.Effects
+                            },
                             model = model,
                         ),
                     )
@@ -455,7 +482,10 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     }
 
     catalogueShelf?.let { shelf ->
-        CatalogueSheet(shelf, catalogue, model, catalogueAdjust, onDismiss = { catalogueShelf = null })
+        CatalogueSheet(shelf, catalogue, model, catalogueAdjust, onDismiss = {
+            catalogueShelf = null
+            catalogueCategory = null
+        }, initialCategory = catalogueCategory)
     }
     if (exporting) ExportSheet(model, onDismiss = { exporting = false })
     if (renaming && view != null) {
@@ -535,7 +565,7 @@ private fun Transport(
     onFullscreen: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(Dimens.transport).padding(horizontal = Spacing.md),
+        Modifier.fillMaxWidth().height(Dimens.transport).background(ConcatColors.launchPanel).padding(horizontal = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -546,7 +576,16 @@ private fun Transport(
             style = ConcatType.timecode,
             modifier = Modifier.weight(1f),
         )
-        IconAction(if (playing) ConcatIcons.Pause else ConcatIcons.Play, stringResource(if (playing) R.string.previewPane_pause else R.string.previewPane_play), onPlay, enabled = duration > 0, size = 24.dp, box = 44.dp)
+        IconAction(
+            if (playing) ConcatIcons.Pause else ConcatIcons.Play,
+            stringResource(if (playing) R.string.previewPane_pause else R.string.previewPane_play),
+            onPlay,
+            modifier = Modifier.background(ConcatColors.primary, CircleShape),
+            enabled = duration > 0,
+            tint = ConcatColors.onPrimary,
+            size = 22.dp,
+            box = 40.dp,
+        )
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             if (keyframe != null) {
                 IconAction(
@@ -612,6 +651,8 @@ private class ToolActions(
     val selectMain: () -> Unit,
     val split: () -> Unit,
     val catalogue: (Shelf, Boolean) -> Unit,
+    /** Opens the effects shelf on the Camera 3D category. */
+    val camera: () -> Unit,
     val model: EditorViewModel,
 )
 
@@ -689,6 +730,8 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
         add(Tool(ConcatIcons.Sliders, stringResource(R.string.common_adjust)) { a.catalogue(Shelf.Effects, true) })
         if (selected.kind != ClipKind.Audio) add(Tool(ConcatIcons.Eye, stringResource(R.string.common_opacity), active = panel == Panel.Opacity, onClick = open(Panel.Opacity)))
         if (picture) add(Tool(ConcatIcons.FlipH, stringResource(R.string.motion_flip), active = selected.flipH, onClick = m::flip))
+        if (picture) add(Tool(ConcatIcons.Rotate, stringResource(R.string.camera_title), onClick = a.camera))
+        if (selected.placeable) add(Tool(ConcatIcons.Keyframe, stringResource(R.string.keyframe_title), active = panel == Panel.Keyframes, onClick = open(Panel.Keyframes)))
         if (selected.placeable) add(Tool(ConcatIcons.Wand, stringResource(R.string.phoneClipLook_animation), active = panel == Panel.Animation, onClick = open(Panel.Animation)))
         if (picture) add(Tool(ConcatIcons.Frame, stringResource(R.string.clipInspector_crop), active = panel == Panel.Crop, onClick = open(Panel.Crop)))
         if (picture) add(Tool(ConcatIcons.MaskCircle, stringResource(R.string.mask_title), active = panel == Panel.Mask, onClick = open(Panel.Mask)))

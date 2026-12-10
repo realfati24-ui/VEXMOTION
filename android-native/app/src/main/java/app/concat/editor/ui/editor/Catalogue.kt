@@ -8,6 +8,10 @@ import androidx.annotation.StringRes
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import app.concat.editor.ui.theme.Radii
+import app.concat.editor.ui.theme.ConcatColors
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,20 +79,34 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-data class CatalogueUi(val packages: List<PackageInfo> = emptyList(), val loaded: Boolean = false, val error: String? = null)
+data class CatalogueUi(
+    val packages: List<PackageInfo> = emptyList(),
+    val loaded: Boolean = false,
+    val error: String? = null,
+    /** The packages applied last, newest first, kept between sessions. */
+    val recent: List<String> = emptyList(),
+)
 
 /** Every package the build knows (`catalogue.list`), read once per editor. */
 class CatalogueViewModel(application: Application) : AndroidViewModel(application) {
     private val api = application.concat.api
-    private val _ui = MutableStateFlow(CatalogueUi())
+    private val prefs = application.getSharedPreferences("vexmotion_catalogue", android.content.Context.MODE_PRIVATE)
+    private val _ui = MutableStateFlow(CatalogueUi(recent = prefs.getString(RECENT, "").orEmpty().split(',').filter { it.isNotBlank() }))
     val ui: StateFlow<CatalogueUi> = _ui
+
+    /** Notes [id] as the package applied last. */
+    fun used(id: String) {
+        val next = (listOf(id) + _ui.value.recent.filter { it != id }).take(RECENT_KEPT)
+        _ui.update { it.copy(recent = next) }
+        prefs.edit().putString(RECENT, next.joinToString(",")).apply()
+    }
 
     fun load() {
         if (_ui.value.loaded && _ui.value.error == null) return
         viewModelScope.launch {
             try {
                 val packages = api.catalogue()
-                _ui.update { CatalogueUi(packages, loaded = true) }
+                _ui.update { it.copy(packages = packages, loaded = true, error = null) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -98,6 +116,11 @@ class CatalogueViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun find(id: String): PackageInfo? = _ui.value.packages.firstOrNull { it.id == id }
+
+    private companion object {
+        const val RECENT = "recent"
+        const val RECENT_KEPT = 8
+    }
 }
 
 /** Which packages a sheet shows, and what it is called. */
@@ -126,14 +149,14 @@ fun Shelf.kinds(clip: Clip?): List<String> = when (this) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorViewModel, adjustFirst: Boolean, onDismiss: () -> Unit) {
+fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorViewModel, adjustFirst: Boolean, onDismiss: () -> Unit, initialCategory: String? = null) {
     val state by catalogue.ui.collectAsStateWithLifecycle()
     val editorUi by editor.ui.collectAsStateWithLifecycle()
     val clip = editorUi.view?.clip(editorUi.selected)
     val kinds = shelf.kinds(clip)
     var tab by remember { mutableStateOf(if (adjustFirst) 1 else 0) }
     var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf<String?>(null) }
+    var category by remember { mutableStateOf(initialCategory) }
     LaunchedEffect(Unit) { catalogue.load() }
 
     val offered = state.packages.filter { it.kind in kinds }
@@ -142,6 +165,8 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
             (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description).any { it.contains(query.trim(), ignoreCase = true) })
     }
     val categories = offered.map { it.category }.distinct().sorted()
+    val applied = clip?.let { c -> (c.videoEffects + c.filters).map { it.id }.toSet() }.orEmpty()
+    val recent = if (query.isBlank() && category == null) state.recent.mapNotNull { id -> offered.firstOrNull { it.id == id } } else emptyList()
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -172,12 +197,25 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (recent.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "header-recent") {
+                            Text(stringResource(R.string.catalogue_recent), color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                        }
+                        items(recent, key = { "recent-${it.id}" }) { pkg ->
+                            PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions, applied = pkg.id in applied) {
+                                catalogue.used(pkg.id)
+                                editor.applyPackage(pkg.kind, pkg.id, pkg.name)
+                                if (pkg.params.any { it.sliderable }) tab = 1
+                            }
+                        }
+                    }
                     for ((group, packages) in shown.groupBy { it.category }.toSortedMap()) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "header-$group") {
                             Text(group, color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                         }
                         items(packages, key = { it.id }) { pkg ->
-                            PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions) {
+                            PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions, applied = pkg.id in applied) {
+                                catalogue.used(pkg.id)
                                 editor.applyPackage(pkg.kind, pkg.id, pkg.name)
                                 if (pkg.params.any { it.sliderable }) tab = 1
                             }
@@ -193,21 +231,31 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
 }
 
 @Composable
-private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit) {
-    val hue = (pkg.id.hashCode() and 0xff) * 360f / 256f
+private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(Radii.md)
     Column(
-        Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, onClick = onClick).padding(4.dp),
+        Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // A dark tile; the crimson one marks what the clip already has.
         Box(
-            Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-                .background(Color.hsv(hue, 0.45f, if (enabled) 0.55f else 0.3f)),
+            Modifier.fillMaxWidth().aspectRatio(1f).clip(shape)
+                .background(if (applied) ConcatColors.accentSoft else if (enabled) ConcatColors.raised else ConcatColors.well)
+                .border(1.dp, if (applied) ConcatColors.accent else ConcatColors.line, shape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(pkg.name.take(2), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                pkg.name.take(2),
+                color = if (applied) ConcatColors.accent else if (enabled) ConcatColors.fg else ConcatColors.fgDim,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            if (applied) {
+                Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(ConcatColors.accent))
+            }
         }
         Spacer(Modifier.height(4.dp))
-        Text(pkg.name, color = Palette.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(pkg.name, color = if (enabled) Palette.text else ConcatColors.fgDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

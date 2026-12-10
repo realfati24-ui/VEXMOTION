@@ -16,8 +16,6 @@ concat-render = { path = "crates/concat-render" }
 concat-export = { path = "crates/concat-export" }
 concat-host = { path = "crates/concat-host" }
 concat-api = { path = "crates/concat-api" }
-concat-server = { path = "crates/concat-server" }
-concat-mcp = { path = "crates/concat-mcp" }
 concat-speech = { path = "crates/concat-speech" }
 concat-effects = { path = "crates/concat-effects" }
 concat-text = { path = "crates/concat-text" }
@@ -28,7 +26,6 @@ concat-sched = { path = "crates/concat-sched" }
 concat-worker = { path = "crates/concat-worker" }
 concat-doc = { path = "crates/concat-doc" }
 concat-import = { path = "crates/concat-import" }
-concat = { path = "crates/concat" }
 
 # float_roundtrip: every number a save writes is read back as the same
 # number. Without it the parser is faster and a last digit off for about
@@ -73,16 +70,6 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 
-# The window's crate, split for the compiler. Its Slint code expands to
-# about 970,000 lines of Rust (81,000 functions, 86 MB), and as one unit
-# that is compiled on one core: most of a release build's time, and
-# growing with every screen. In units it is compiled on every core,
-# and thin LTO still inlines across them. The engine crates, where the
-# frame time is spent, stay one unit each. The app profile's fat LTO
-# merges the units back into one module before optimising.
-[profile.release.package.concat]
-codegen-units = 16
-
 # For trying a change in the window: `cargo dev` (an alias for
 # `cargo run --bin concat --profile quick`, see .cargo/config.toml).
 # A test build, not a shipping one: every crate at level 1, which is what
@@ -112,10 +99,6 @@ incremental = true
 # lanes, run the panes, format a waveform - is light enough that nothing
 # on screen tells the difference; if something ever does, the shipping
 # build is `--profile app`.
-[profile.quick.package.concat]
-opt-level = 0
-codegen-units = 256
-
 # The shipping build of the editor window: `cargo build --profile app -p concat`.
 #
 # Every knob here is set for the fastest possible binary, and each one costs
@@ -180,11 +163,7 @@ opt-level = 3
 [profile.release.build-override]
 opt-level = 3
 
-# Slint's Skia renderer, as published, with one change: text is pixel-snapped
-# on a low-density screen (see patches/README.md). The copy is 1.19.1 exactly;
-# bump it with Slint, re-applying the change.
 [patch.crates-io]
-i-slint-renderer-skia = { path = "patches/i-slint-renderer-skia" }
 # whisper.cpp's Rust build, as published, able to build ggml as shared
 # libraries with one CPU backend per x86_64 generation chosen at run time
 # (see patches/README.md, and GGML_BACKEND_DL in build-app.yml). 0.15.0

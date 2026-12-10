@@ -123,6 +123,8 @@ data class Clip(
     val fadeOut: Double = 0.0,
     /** The instants keyed, `0..=1` into the clip, of each property that has keys. */
     val keys: Map<String, List<Double>> = emptyMap(),
+    /** Every key in full: property, instant, value and the easing into it. */
+    val keyFrames: List<ClipKey> = emptyList(),
     /** The crop (`left`, `top`, `right`, `bottom`, each `0..1` cut off), or none. */
     val crop: JSONObject? = null,
     /** The masks, top first, as the document holds them. */
@@ -136,7 +138,24 @@ data class Clip(
     val placeable get() = kind == ClipKind.Text || kind == ClipKind.Shape || kind == ClipKind.Image || kind == ClipKind.Video || kind == ClipKind.Other
 
     /** Whether any property is keyed within half a frame of [at] (0..1 into the clip). */
+    /** The keys within [tolerance] of [at] (0..1 into the clip), one per keyed property. */
+    fun keysNear(at: Double, tolerance: Double): List<ClipKey> = keyFrames.filter { kotlin.math.abs(it.at - at) <= tolerance }
+
+    /** Every instant keyed, in order, each once (within a hair of the last). */
+    val keyTimes: List<Double>
+        get() = keyFrames.map { it.at }.sorted().fold(mutableListOf<Double>()) { acc, t ->
+            if (acc.isEmpty() || t - acc.last() > 1e-6) acc.add(t)
+            acc
+        }
+
     fun keyedAt(at: Double, tolerance: Double): Boolean = keys.values.any { list -> list.any { kotlin.math.abs(it - at) <= tolerance } }
+}
+
+/** One key of a clip: [at] is 0..1 into the clip, [ease] a CSS timing function's x1, y1, x2, y2. */
+data class ClipKey(val property: String, val at: Double, val value: Double, val ease: List<Double>) {
+    companion object {
+        val LINEAR = listOf(0.0, 0.0, 1.0, 1.0)
+    }
 }
 
 /** `EditorView`: what every project and edit method replies with. */
@@ -240,6 +259,7 @@ data class ProjectView(
                         fadeIn = it.optDouble("fadeIn", 0.0).takeIf { v -> !v.isNaN() } ?: 0.0,
                         fadeOut = it.optDouble("fadeOut", 0.0).takeIf { v -> !v.isNaN() } ?: 0.0,
                         keys = keysOf(it.optJSONArray("keys")),
+                        keyFrames = keyFramesOf(it.optJSONArray("keys")),
                         crop = it.optJSONObject("crop"),
                         masks = it.optJSONArray("masks")?.let { list -> (0 until list.length()).mapNotNull { i -> list.optJSONObject(i) } }.orEmpty(),
                         motion = it.optJSONObject("motion"),
@@ -248,6 +268,17 @@ data class ProjectView(
                 createdId = json.optString("createdId").ifEmpty { null },
                 timelineId = timeline.optString("id"),
             )
+        }
+
+        /** The same keys in full, the easing read as four numbers (linear when absent or malformed). */
+        private fun keyFramesOf(json: JSONArray?): List<ClipKey> {
+            if (json == null) return emptyList()
+            return json.objects().filter { !it.optDouble("at").isNaN() }.map { key ->
+                val ease = key.optJSONArray("ease")?.let { list ->
+                    (0 until list.length()).map { i -> list.optDouble(i) }.takeIf { v -> v.size == 4 && v.none { n -> n.isNaN() } }
+                } ?: ClipKey.LINEAR
+                ClipKey(key.optString("property"), key.optDouble("at"), key.optDouble("value", 0.0), ease)
+            }
         }
 
         /** `[{"property": "scale", "at": 0.2, "value": 1.1, "ease": ...}]`: the instants each property is keyed at. */

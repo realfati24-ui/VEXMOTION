@@ -60,3 +60,76 @@ Nothing in this change has been compiled or run by the author: the environment i
 Gradle or Android SDK. What was checked: `python3 scripts/locales.py --check` passes (0 missing, 0 stale in 27
 locales); the frame-size arithmetic was verified against a Python mirror; the generated icons were inspected.
 Everything else is unverified until your first CI run.
+
+## Android-only trim (2026-12-09)
+
+The repository was reduced to what the Android build needs: `android-native/`, the Rust engine workspace in `src/`
+(`concat-mobile` and the crates it depends on), `scripts/ci` (APK checks), `src/scripts` (FFmpeg / Android libs) and
+`.github/workflows/mobile.yml`. Removed: the desktop window crate (`concat`), `concat-cli`, `concat-server`,
+`concat-mcp`, `concat-corpus`, the Slint renderer patch, the other CI workflows, the Nix flake, translated docs and
+desktop assets. The UI string files moved from `src/crates/concat/locales` to `android-native/locales`.
+`src/Cargo.lock` was pruned by hand to the engine's dependencies; run `cargo` once without `--locked` to let it
+refresh if it reports a mismatch.
+
+## Phase 2 - editor core (2026-12-09)
+
+- The playhead is kept: `EditorViewModel` writes `.vexmotion-playhead` in the project folder when the editor stops or
+  closes, and seeks to it once the preview exists on the next open (ignored when missing, 0 or past the end).
+- Editor look: crimson play disc in the transport, transport bar on the panel surface, preview in a rounded frame with a
+  hairline border, and the active toolbar tool on a soft crimson pill (`ToolButton`).
+- Not run: no Gradle or device here, so these changes are unbuilt and untested. Check on a device: reopen a project
+  after leaving it mid-edit and confirm the playhead returns; confirm the toolbar labels still fit at 72dp.
+
+## Phase 3a - keyframes (2026-12-10)
+
+- `ClipKey` (property, at, value, ease) now comes through the view (`Clip.keyFrames`); `Commands.setClipKey` takes an
+  optional `ease` (x1, y1, x2, y2), which the engine already accepted.
+- New toolbar tool "Keyframes" for placeable clips opens `KeyframePanel`: previous/next key, add or remove a key at the
+  playhead, a curve preview, and presets (linear, ease in, ease out, ease in-out, overshoot) that re-key the keys under
+  the playhead in one undo step.
+- Strings: `keyframe.*` in `android-native/locales/en.json` and `id.json`; the other languages fall back to English for
+  those seven strings and reuse the existing `keyframesPane.*` ones.
+- Not run: unbuilt and untested here. Phase 3b (effects, transitions, presets) is still to do. Draggable curve handles
+  are not in yet; the curve is preview-only.
+
+## Phase 3b - effects, transitions, presets catalogue (2026-12-10)
+
+- Catalogue tiles (effects, filters, transitions) now use the VEXMOTION palette: dark tile, hairline border, and a crimson
+  tile with a dot for a package the selected clip already has.
+- "Recent" group at the top of each shelf (when not searching or filtering): the last 8 packages applied, kept between
+  sessions in `SharedPreferences` (`vexmotion_catalogue`). String `catalogue.recent` in `en.json` and `id.json`.
+- Not done: keyframes on an effect's knobs. The engine accepts `setEffectKey`, but `view.rs` does not yet report those
+  keys back, so the app could not show them; that needs a Rust change in `concat-mobile` and a build to check it.
+- Not run: unbuilt and untested here.
+
+## Phase 3c - draggable easing curve (2026-12-10)
+
+- The two control points of the keyframe curve can be dragged (x kept within 0..1, progress may overshoot). The new
+  curve is sent when the finger lifts, one undo step; a drag that starts away from both handles does nothing.
+- To check on a device: that the drag does not scroll the panel instead, and that the preset chip lights up when a drag
+  happens to land on a preset.
+- Not run: unbuilt and untested here.
+
+## Phase 3d - Camera 3D (2026-12-10)
+
+The engine had no 3D camera: the only moves were 2D (scale, offset, rotation, stretch). Instead of touching the
+document model and both renderers, the camera is built as five built-in effect packages (a folder each under
+`src/crates/concat-effects/packages/`, nothing in Rust names them):
+
+| Package | What it does |
+|---|---|
+| `concat.camera-3d` | The picture as a card in space: turn, tilt, roll, perspective, zoom, pan across/down. Every knob is `animate = true`. |
+| `concat.camera-orbit` | A looping sweep with a rise and fall. |
+| `concat.camera-push-in` | A slow move in or out with a sideways drift, holding at the end. |
+| `concat.camera-entrance` | The picture swings flat from a turned-away start. |
+| `concat.camera-handheld` | An uneven hand-held sway. |
+
+- Each shader intersects every pixel's ray with the tilted card and reads the picture there; outside the card the layer
+  is clear, so lower layers show. Nothing turned and perspective aside it is the identity.
+- The editor toolbar has a "Camera 3D" tool (picture clips) that opens the Effects shelf on that category.
+- Because they are effects, they preview and export through the same GPU path as every other effect.
+- Not done: keyframing the knobs of `camera-3d` from the app (the manifest allows it; `view.rs` does not report effect
+  keys yet), and no `fixtures.toml` (those pin GPU output I could not run).
+- RISK: unbuilt, and the shaders were never put through naga. A built-in package that fails to load normally panics
+  when the catalogue is built, so `catalogue.rs` now leaves out any `concat.camera-*` package that fails instead of
+  crashing. Run `cargo test -p concat-effects` and `cargo test -p concat-render`; when they pass, delete that guard.

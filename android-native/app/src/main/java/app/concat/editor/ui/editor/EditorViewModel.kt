@@ -95,6 +95,8 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
                 val made = withContext(Dispatchers.IO) { api.engine.preview(path).also { it.refresh() } }
                 preview = made
                 pending?.let { (surface, width, height) -> made.attachSurface(surface, width, height, MODE) }
+                // Back where the last session stopped (VEXMOTION phase 2).
+                readPlayhead()?.let { scrubTo(it) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -580,6 +582,34 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
         }
     }
 
+    /**
+     * Sets how the keys under the playhead are reached: each is keyed again
+     * with the same value and [ease], one undo step. Says so when there is none.
+     */
+    fun setKeyEase(ease: List<Double>) {
+        val clip = selectedClip() ?: return
+        if (clip.duration <= 0 || ease.size != 4) return
+        val at = ((_ui.value.position - clip.start) / clip.duration).coerceIn(0.0, 1.0)
+        val tolerance = 0.5 / ((_ui.value.view?.fps ?: 30.0) * clip.duration)
+        val keys = clip.keysNear(at, tolerance)
+        if (keys.isEmpty()) return say(t(R.string.keyframe_none))
+        change(t(R.string.keyframe_title)) {
+            apply(Commands.batch(keys.map { Commands.setClipKey(clip.id, it.property, it.at, it.value, ease) }))
+        }
+    }
+
+    /** Moves the playhead to the selected clip's previous or next keyed instant, when there is one. */
+    fun jumpToKey(next: Boolean) {
+        val clip = selectedClip() ?: return
+        if (clip.duration <= 0) return
+        val here = _ui.value.position
+        val frame = 1.0 / (_ui.value.view?.fps ?: 30.0)
+        val times = clip.keyTimes.map { clip.start + it * clip.duration }.filter { it >= clip.start - 1e-6 && it <= clip.end + 1e-6 }
+        val target = if (next) times.firstOrNull { it > here + frame * 0.5 } else times.lastOrNull { it < here - frame * 0.5 }
+        if (target == null) return say(t(R.string.keyframe_noMore))
+        scrubTo(target)
+    }
+
     /** The frame's shape: `project.setVideo`, the rate kept. */
     fun setAspect(width: Int, height: Int) {
         val view = _ui.value.view ?: return
@@ -758,6 +788,7 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
 
     fun save() {
         if (closed) return
+        writePlayhead()
         app.scope.launch {
             try {
                 api.save(path)
@@ -765,6 +796,28 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
                 Log.w(TAG, "save failed", error)
             }
         }
+    }
+
+    /** The playhead, kept beside the project so the next open starts where this one stopped. */
+    private fun writePlayhead() {
+        val view = _ui.value.view ?: return
+        val at = _ui.value.position.coerceIn(0.0, view.duration)
+        try {
+            File(path, PLAYHEAD).writeText(at.toString())
+        } catch (error: Exception) {
+            Log.w(TAG, "playhead not kept for $path: ${error.message}")
+        }
+    }
+
+    /** The kept playhead, when there is one that still lies inside the edit. */
+    private fun readPlayhead(): Double? {
+        val duration = _ui.value.view?.duration ?: return null
+        val at = try {
+            File(path, PLAYHEAD).takeIf { it.isFile }?.readText()?.trim()?.toDoubleOrNull()
+        } catch (error: Exception) {
+            null
+        }
+        return at?.takeIf { it.isFinite() && it > 0.0 && duration > 0.0 }?.coerceAtMost(duration)
     }
 
     /** Back: save, close the project, let the preview go, then [done]. */
@@ -778,6 +831,7 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
                 try {
                     shown?.pause()
                     shown?.release()
+                    writePlayhead()
                     writeCard()
                     api.close(path, save = true)
                 } catch (error: Exception) {
@@ -836,6 +890,8 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
         /** The projects screen's card for a project: its frame and its facts, in its folder. */
         const val THUMBNAIL = ".concat-thumb.png"
         const val CARD = ".concat-card.json"
+        /** Where the playhead stood when the editor was last left, in the project's folder. */
+        const val PLAYHEAD = ".vexmotion-playhead"
         /** The timeline's cover square, painted at this many pixels a side. */
         private const val COVER_SIDE = 160
     }
