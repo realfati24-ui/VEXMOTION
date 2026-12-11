@@ -368,10 +368,10 @@ private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enab
                 )
             }
             if (tint == null) {
-                ConcatIcon(ConcatIcons.EyeOff, tint = ConcatColors.fgMuted, size = 22.dp)
+                ConcatIcon(ConcatIcons.EyeOff, tint = ConcatColors.fgMuted, size = 24.dp)
             } else if (selected) {
-                Box(Modifier.size(22.dp).clip(CircleShape).background(ConcatColors.accent), contentAlignment = Alignment.Center) {
-                    ConcatIcon(ConcatIcons.Check, tint = ConcatColors.onAccent, size = 14.dp)
+                Box(Modifier.size(24.dp).clip(CircleShape).background(ConcatColors.accent), contentAlignment = Alignment.Center) {
+                    ConcatIcon(ConcatIcons.Check, tint = ConcatColors.onAccent, size = 16.dp)
                 }
             }
         }

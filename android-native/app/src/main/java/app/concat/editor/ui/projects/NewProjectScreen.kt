@@ -207,7 +207,7 @@ private fun AspectTile(label: String, ratio: Float?, selected: Boolean, enabled:
                 val h = if (ratio >= 1f) 40f / ratio else 40f
                 Box(Modifier.size(w.dp, h.dp).border(1.5.dp, ink, RoundedCornerShape(3.dp)))
             } else {
-                ConcatIcon(ConcatIcons.Sliders, tint = ink, size = 22.dp)
+                ConcatIcon(ConcatIcons.Sliders, tint = ink, size = 24.dp)
             }
         }
         Text(label, style = ConcatType.label, color = if (selected) ConcatColors.accent else ConcatColors.fg, maxLines = 1)

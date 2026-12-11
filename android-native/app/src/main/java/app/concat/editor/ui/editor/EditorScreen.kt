@@ -542,7 +542,7 @@ private fun TopBar(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(resolution, style = ConcatType.badge.copy(fontSize = 11.sp), color = ConcatColors.fg)
-                    ConcatIcon(ConcatIcons.ChevronDown, tint = ConcatColors.fgMuted, size = 14.dp)
+                    ConcatIcon(ConcatIcons.ChevronDown, tint = ConcatColors.fgMuted, size = 16.dp)
                 }
             }
         }
@@ -601,7 +601,7 @@ private fun Transport(
             }
             IconAction(ConcatIcons.Undo, stringResource(R.string.studio_undo), onUndo, enabled = canUndo, size = 20.dp, box = 36.dp)
             IconAction(ConcatIcons.Redo, stringResource(R.string.studio_redo), onRedo, enabled = canRedo, size = 20.dp, box = 36.dp)
-            IconAction(ConcatIcons.Maximize, stringResource(if (fullscreen) R.string.phoneEditor_leaveFullScreen else R.string.phoneEditor_fullScreen), onFullscreen, size = 18.dp, box = 36.dp,
+            IconAction(ConcatIcons.Maximize, stringResource(if (fullscreen) R.string.phoneEditor_leaveFullScreen else R.string.phoneEditor_fullScreen), onFullscreen, size = 20.dp, box = 36.dp,
                 tint = if (fullscreen) ConcatColors.accent else ConcatColors.fg)
         }
     }
@@ -625,7 +625,7 @@ private fun Toolbar(tools: List<Tool>, key: String) {
                         Box(
                             Modifier.width(44.dp).fillMaxHeight().clip(RoundedCornerShape(Radii.md)).clickable(onClickLabel = stringResource(R.string.phoneCommon_back), onClick = tool.onClick),
                             contentAlignment = Alignment.Center,
-                        ) { ConcatIcon(tool.icon, size = 22.dp, label = stringResource(R.string.phoneCommon_back)) }
+                        ) { ConcatIcon(tool.icon, size = 24.dp, label = stringResource(R.string.phoneCommon_back)) }
                         Box(Modifier.width(1.dp).height(32.dp).background(ConcatColors.lineStrong))
                         Spacer(Modifier.width(Spacing.xs))
                     } else {

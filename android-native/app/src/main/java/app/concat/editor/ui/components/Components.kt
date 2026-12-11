@@ -53,13 +53,13 @@ import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
 import app.concat.editor.ui.theme.frame3d
 
-/** One of the desktop's glyphs, tinted. */
+/** One of the desktop's glyphs, tinted. Icons use three sizes only: 16 (inline), 20 (buttons, fields, menus) and 24 (toolbars, navigation). */
 @Composable
-fun ConcatIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = ConcatColors.fg, size: Dp = 22.dp, label: String? = null) {
+fun ConcatIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = ConcatColors.fg, size: Dp = 24.dp, label: String? = null) {
     Icon(icon, contentDescription = label, tint = tint, modifier = modifier.size(size))
 }
 
-/** A round icon button: 40dp to touch, the glyph at 22. */
+/** A round icon button: 40dp to touch, the glyph at 24. */
 @Composable
 fun IconAction(
     icon: ImageVector,
@@ -68,7 +68,7 @@ fun IconAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = ConcatColors.fg,
-    size: Dp = 22.dp,
+    size: Dp = 24.dp,
     box: Dp = 40.dp,
 ) {
     Box(
@@ -103,7 +103,7 @@ fun AccentButton(
     ) {
         val ink = if (enabled) ConcatColors.onAccent else ConcatColors.fgDim
         if (icon != null) {
-            ConcatIcon(icon, tint = ink, size = 18.dp)
+            ConcatIcon(icon, tint = ink, size = 20.dp)
             Spacer(Modifier.width(Spacing.xs + 2.dp))
         }
         Text(text, style = ConcatType.label.copy(fontSize = 14.sp), color = ink, maxLines = 1)
@@ -125,7 +125,7 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            ConcatIcon(icon, tint = ConcatColors.fg, size = 18.dp)
+            ConcatIcon(icon, tint = ConcatColors.fg, size = 20.dp)
             Spacer(Modifier.width(Spacing.xs + 2.dp))
         }
         Text(text, style = ConcatType.label.copy(fontSize = 14.sp), color = ConcatColors.fg, maxLines = 1)
@@ -283,7 +283,7 @@ fun ToolButton(
                 .clip(RoundedCornerShape(Radii.md))
                 .background(if (active) ConcatColors.accentSoft else Color.Transparent),
             contentAlignment = Alignment.Center,
-        ) { ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 22.dp) }
+        ) { ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 24.dp) }
         Spacer(Modifier.height(3.dp))
         Text(
             label,
