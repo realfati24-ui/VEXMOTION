@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-frosted-glass"
+name = "Frosted Glass"
+kind = "effect"
+category = "Blur"
+order = 78
+description = "The picture seen through a pane of frosted glass: scattered, grainy and soft."
+
+[[param]]
+key = "amount"
+label = "Frost"
+unit = "px"
+min = 0
+max = 40
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "grain"
+label = "Grain"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -129,14 +128,6 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
                     About(stringResource(R.string.phoneSettings_app), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                     // VEXMOTION is a fork: say whose work it is built on, and under what terms.
                     Text(stringResource(R.string.vexAbout_basedOn), color = Palette.muted, fontSize = 12.sp)
-                    // The AGPL's offer of the source, and the privacy policy: shown only when the build was given an address.
-                    val uriHandler = LocalUriHandler.current
-                    if (BuildConfig.SOURCE_URL.isNotBlank()) {
-                        TextButton(onClick = { uriHandler.openUri(BuildConfig.SOURCE_URL) }) { Text(stringResource(R.string.vexAbout_source)) }
-                    }
-                    if (BuildConfig.SITE_URL.isNotBlank()) {
-                        TextButton(onClick = { uriHandler.openUri(BuildConfig.SITE_URL.trimEnd('/') + "/privacy.html") }) { Text(stringResource(R.string.vexAbout_privacy)) }
-                    }
                     // What a bug report needs, kept off the screen: copied whole.
                     val context = LocalContext.current
                     var copied by remember { mutableStateOf(false) }

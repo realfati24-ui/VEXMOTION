@@ -8,29 +8,17 @@ id = "concat.vx-pixel-dissolve"
 name = "Pixel Dissolve"
 kind = "transition"
 category = "Dissolve"
-order = 301
-description = "The next shot appears square by square in a random order."
+order = 102
+description = "The next shot appears in square blocks at random, like a screen filling in pixel by pixel."
 
 [[param]]
 key = "cells"
-label = "Squares"
+label = "Blocks across"
 min = 8
-max = 80
+max = 120
 step = 1
-default = 32
-
-[[param]]
-key = "softness"
-label = "Softness"
-unit = "%"
-min = 0
-max = 50
-step = 1
-default = 10
+default = 40
 
 [transition]
-xfade = "pixelize"
+fallback = "cross-fade"
 entry = "effect.wgsl"
-
-[card]
-progress = 0.5

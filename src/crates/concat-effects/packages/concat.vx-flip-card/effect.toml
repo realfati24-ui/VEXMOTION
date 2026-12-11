@@ -8,31 +8,19 @@ id = "concat.vx-flip-card"
 name = "Flip Card"
 kind = "transition"
 category = "Spin"
-order = 300
-description = "The shot turns over like a card on a table, and the next one is on its back."
+order = 105
+description = "The shot turns over like a card on its middle, the next shot on its back."
 
 [[param]]
 key = "axis"
-label = "Turns about"
+label = "Turns on"
 type = "enum"
 values = [0, 1]
 labels = ["Vertical axis", "Horizontal axis"]
+default = 0
 min = 0
 max = 1
-default = 0
-
-[[param]]
-key = "shade"
-label = "Shading"
-unit = "%"
-min = 0
-max = 100
-step = 1
-default = 60
 
 [transition]
-xfade = "squeezeh"
+fallback = "cross-fade"
 entry = "effect.wgsl"
-
-[card]
-progress = 0.5

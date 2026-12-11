@@ -44,10 +44,6 @@ android {
         versionCode = concatVersionCode
         versionName = concatVersion
         ndk { abiFilters += abis }
-        // Where the source and the privacy policy are: the AGPL asks that anyone who has the app can get the source.
-        // CI passes -PsourceUrl (this repository) and -PsiteUrl (the download site); empty hides the link.
-        buildConfigField("String", "SOURCE_URL", "\"${(findProperty("sourceUrl") as String? ?: "").trim()}\"")
-        buildConfigField("String", "SITE_URL", "\"${(findProperty("siteUrl") as String? ?: "").trim()}\"")
         buildConfigField("boolean", "ENGINE_BINDINGS", hasEngineBindings.toString())
         // CI's emulator build only (-Psmoke=true): exports a pushed clip on
         // launch, see Smoke.kt. The APK that ships never carries it.

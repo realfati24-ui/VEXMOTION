@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-noise-gate"
+name = "Noise Gate"
+kind = "audio"
+category = "Clean"
+order = 101
+description = "Silences the gaps between words so background hiss disappears."
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "dB"
+min = -60
+max = -20
+step = 1
+default = -40
+
+[ffmpeg]
+chain = "agate=threshold={fixed(pow(10, threshold / 20), 5)}:ratio=3:attack=8:release=180"

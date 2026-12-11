@@ -3,76 +3,56 @@
 
 // Bounce Push: see effect.toml.
 
-struct Params { overshoot: f32, direction: f32 }
+struct Params { direction: f32, bounce: f32 }
 
-const VX_PI: f32 = 3.14159265;
-const VX_TAU: f32 = 6.28318531;
-const VX_DEG: f32 = 0.017453293;
+const PI: f32 = 3.14159265;
+const TAU: f32 = 6.28318531;
+const DEG: f32 = 0.017453293;
 
-fn vx_aspect() -> f32 {
-    return frame.size.x / frame.size.y;
+fn vx_hash(p: vec2<f32>) -> f32 {
+    return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453);
 }
 
-fn vx_ease(t: f32) -> f32 {
-    let q = clamp(t, 0.0, 1.0);
-    return q * q * (3.0 - 2.0 * q);
-}
-
-fn vx_out_cubic(t: f32) -> f32 {
-    let q = 1.0 - clamp(t, 0.0, 1.0);
-    return 1.0 - q * q * q;
-}
-
-fn vx_back(t: f32, s: f32) -> f32 {
-    let q = clamp(t, 0.0, 1.0) - 1.0;
-    return 1.0 + (s + 1.0) * q * q * q + s * q * q;
-}
-
-// A point folded back into the picture, as a mirror at each edge would.
-fn vx_fold(uv: vec2<f32>) -> vec2<f32> {
-    let m = abs(uv - 2.0 * floor(uv * 0.5 + vec2<f32>(0.5)));
-    return clamp(m, vec2<f32>(0.0), vec2<f32>(1.0));
-}
-
-// Two straight-alpha pictures mixed by `m`, through premultiplied light.
-fn vx_mix(a: vec4<f32>, b: vec4<f32>, m: f32) -> vec4<f32> {
-    let pa = vec4<f32>(a.rgb * a.a, a.a);
-    let pb = vec4<f32>(b.rgb * b.a, b.a);
-    let r = mix(pa, pb, clamp(m, 0.0, 1.0));
-    return vec4<f32>(r.rgb / max(r.a, 0.000001), r.a);
-}
-
-fn vx_noise(p: vec2<f32>, seed: f32) -> f32 {
+fn vx_noise(p: vec2<f32>) -> f32 {
     let i = floor(p);
     let f = fract(p);
     let u = f * f * (3.0 - 2.0 * f);
-    let a = hash(i, seed);
-    let b = hash(i + vec2<f32>(1.0, 0.0), seed);
-    let c = hash(i + vec2<f32>(0.0, 1.0), seed);
-    let d = hash(i + vec2<f32>(1.0, 1.0), seed);
+    let a = vx_hash(i);
+    let b = vx_hash(i + vec2<f32>(1.0, 0.0));
+    let c = vx_hash(i + vec2<f32>(0.0, 1.0));
+    let d = vx_hash(i + vec2<f32>(1.0, 1.0));
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+fn vx_hue(h: f32) -> vec3<f32> {
+    return clamp(abs(fract(vec3<f32>(h) + vec3<f32>(1.0, 0.666667, 0.333333)) * 6.0 - vec3<f32>(3.0)) - vec3<f32>(1.0), vec3<f32>(0.0), vec3<f32>(1.0));
+}
+
+fn vx_ease(p: f32) -> f32 {
+    let t = clamp(p, 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
 }
 
 fn transition(uv: vec2<f32>, progress: f32) -> vec4<f32> {
     let p = clamp(progress, 0.0, 1.0);
-    let o = vx_back(p, params.overshoot);
-    var x = uv.x;
-    if (params.direction > 0.5) {
-        x = 1.0 - x;
+    let c1 = 3.0 * params.bounce / 100.0;
+    let q = p - 1.0;
+    let t = 1.0 + (c1 + 1.0) * q * q * q + c1 * q * q;
+    var way = vec2<f32>(-1.0, 0.0);
+    if (params.direction > 2.5) {
+        way = vec2<f32>(0.0, 1.0);
+    } else if (params.direction > 1.5) {
+        way = vec2<f32>(0.0, -1.0);
+    } else if (params.direction > 0.5) {
+        way = vec2<f32>(1.0, 0.0);
     }
-    let xf = x + o;
-    var uvx = xf;
-    var useto = xf >= 1.0;
-    if (useto) {
-        uvx = xf - 1.0;
+    let next = uv + way * (1.0 - t);
+    if (next.x >= 0.0 && next.x <= 1.0 && next.y >= 0.0 && next.y <= 1.0) {
+        return to_at(next);
     }
-    var q = vec2<f32>(uvx, uv.y);
-    if (params.direction > 0.5) {
-        q.x = 1.0 - q.x;
+    let old = uv - way * t;
+    if (old.x >= 0.0 && old.x <= 1.0 && old.y >= 0.0 && old.y <= 1.0) {
+        return from_at(old);
     }
-    q = vec2<f32>(vx_fold(q).x, q.y);
-    if (useto) {
-        return to_at(q);
-    }
-    return from_at(q);
+    return vec4<f32>(0.02, 0.02, 0.03, 1.0);
 }

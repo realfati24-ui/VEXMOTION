@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-block-glitch"
+name = "Block Glitch"
+kind = "effect"
+category = "Glitch"
+order = 59
+description = "Square blocks of the picture break off, shift and split into red and blue for a moment, then snap back."
+
+[[param]]
+key = "size"
+label = "Block size"
+unit = "px"
+min = 8
+max = 120
+step = 1
+default = 48
+animate = true
+
+[[param]]
+key = "amount"
+label = "How many"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "rate"
+label = "Changes per second"
+min = 1
+max = 30
+step = 1
+default = 10
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

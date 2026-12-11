@@ -307,7 +307,7 @@ fun ProjectsScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(painterResource(R.drawable.vex_logo_mark), contentDescription = null, modifier = Modifier.height(30.dp))
+                            Image(painterResource(R.drawable.vex_logo), contentDescription = null, modifier = Modifier.height(34.dp))
                             Spacer(Modifier.width(Spacing.sm))
                             Row(Modifier.weight(1f)) {
                                 val wordmark = ConcatType.display.copy(fontSize = 22.sp, letterSpacing = 0.6.sp)

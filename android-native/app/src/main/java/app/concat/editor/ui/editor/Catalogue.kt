@@ -26,12 +26,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -258,8 +258,19 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, on
             contentAlignment = Alignment.Center,
         ) {
             val context = LocalContext.current
+            val own = remember(pkg.id) { packageIconRes(context, pkg.id) }
             val art = remember(pkg.category) { categoryArt(context, pkg.category) }
-            if (art != 0) {
+            if (own != 0) {
+                // The package's own icon, drawn for it alone.
+                Image(
+                    painterResource(own),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alpha = if (enabled) 1f else 0.4f,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (applied) Box(Modifier.fillMaxSize().background(ConcatColors.accentSoft))
+            } else if (art != 0) {
                 // The category's picture, cropped differently for each package so a shelf is not a wall of one image.
                 val seed = pkg.id.hashCode()
                 val fx = 0.1f + ((seed ushr 3) and 0xFF) / 255f * 0.8f
@@ -346,6 +357,11 @@ private fun LinkCard(clip: Clip, field: String, index: Int, link: AppliedEffect,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val icon = rememberPackageIcon(link.id)
+            if (icon != 0) {
+                Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
+                Spacer(Modifier.width(10.dp))
+            }
             Text(pkg?.name ?: link.id, color = Palette.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (adjustable) {
                 Switch(checked = enabled, onCheckedChange = {

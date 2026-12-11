@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-circle-crop"
+name = "Circle Crop"
+kind = "effect"
+category = "Cutout"
+order = 55
+description = "Only a circle of the picture is kept, with a soft edge: clear outside it, or dimmed."
+
+[[param]]
+key = "x"
+label = "Across"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "y"
+label = "Down"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 5
+max = 100
+step = 1
+default = 45
+animate = true
+
+[[param]]
+key = "feather"
+label = "Feather"
+unit = "%"
+min = 0
+max = 30
+step = 0.5
+default = 2
+animate = true
+
+[[param]]
+key = "outside"
+label = "Outside"
+type = "enum"
+values = [0, 1]
+labels = ["Clear", "Dim"]
+min = 0
+max = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"

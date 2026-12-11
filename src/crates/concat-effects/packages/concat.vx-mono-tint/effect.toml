@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-mono-tint"
+name = "Mono Tint"
+kind = "effect"
+category = "Color"
+order = 69
+description = "The picture in a single colour, dark to light, in the hue you pick."
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

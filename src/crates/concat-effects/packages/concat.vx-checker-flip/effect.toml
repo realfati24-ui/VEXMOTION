@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-checker-flip"
+name = "Checker Flip"
+kind = "transition"
+category = "Wipe"
+order = 100
+description = "The picture breaks into squares that flip over one after another along a diagonal, showing the next shot on their backs."
+
+[[param]]
+key = "cells"
+label = "Squares across"
+min = 2
+max = 24
+step = 1
+default = 8
+
+[[param]]
+key = "spread"
+label = "Spread"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+
+[transition]
+fallback = "cross-fade"
+entry = "effect.wgsl"

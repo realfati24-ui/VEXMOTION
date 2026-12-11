@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-underwater-voice"
+name = "Underwater Voice"
+kind = "audio"
+category = "Voice"
+order = 105
+description = "Muffled and wobbling, as if heard from under the surface."
+
+[[param]]
+key = "depth"
+label = "Depth"
+min = 1
+max = 10
+step = 0.5
+default = 5
+
+[ffmpeg]
+chain = "lowpass=f={round(2400 - depth * 170)},vibrato=f=3:d={fixed(0.15 + depth * 0.03, 2)},aecho=0.8:0.7:45:0.35,alimiter=limit=0.94"

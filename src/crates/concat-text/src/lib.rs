@@ -384,8 +384,10 @@ const BUNDLED: [&[u8]; 5] = [
 /// Japanese, Secular One and Rubik Scribble Hebrew. The window registers the
 /// same bytes for its preset cards (concat's fonts.rs). Poppins, Anonymous Pro,
 /// Comic Relief, Crimson Text and GFS Baskerville (all under the SIL Open Font
-/// License, licences in fonts/) were added for VEXMOTION.
-pub const BASE_FONTS: [&[u8]; 52] = [
+/// License, licences in fonts/) were added for VEXMOTION, then Lora, Gelasio, DM
+/// Sans, Roboto (variable, drawn at their regular default), Fira Sans, Cardo and
+/// Liberation Mono.
+pub const BASE_FONTS: [&[u8]; 63] = [
     include_bytes!("../fonts/Inter-Regular.ttf"),
     include_bytes!("../fonts/Inter-SemiBold.ttf"),
     include_bytes!("../fonts/Inter-Bold.ttf"),
@@ -438,6 +440,17 @@ pub const BASE_FONTS: [&[u8]; 52] = [
     include_bytes!("../fonts/CrimsonText-Bold.ttf"),
     include_bytes!("../fonts/CrimsonText-Italic.ttf"),
     include_bytes!("../fonts/GFSBaskerville.otf"),
+    include_bytes!("../fonts/Lora-Variable.ttf"),
+    include_bytes!("../fonts/Gelasio-Variable.ttf"),
+    include_bytes!("../fonts/DMSans-Variable.ttf"),
+    include_bytes!("../fonts/Roboto-Variable.ttf"),
+    include_bytes!("../fonts/FiraSans-Regular.ttf"),
+    include_bytes!("../fonts/FiraSans-Bold.ttf"),
+    include_bytes!("../fonts/FiraSans-Black.ttf"),
+    include_bytes!("../fonts/Cardo-Regular.ttf"),
+    include_bytes!("../fonts/Cardo-Italic.ttf"),
+    include_bytes!("../fonts/LiberationMono-Regular.ttf"),
+    include_bytes!("../fonts/LiberationMono-Bold.ttf"),
 ];
 
 /// Noto Sans CJK SC, cut to GB 2312, Big5 level 1, JIS X 0208, KS X 1001's

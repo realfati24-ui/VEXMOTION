@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -151,7 +152,7 @@ fun FadePanel(clip: Clip, onApply: (Double, Double) -> Unit, onClose: () -> Unit
 }
 
 /** The families the engine bundles for titles (concat-text/fonts), the default first. */
-val TEXT_FONTS = listOf("Hanken Grotesk", "Abril Fatface", "Anonymous Pro", "Anton", "Archivo Black", "Atomic Age", "Bangers", "Bebas Neue", "Black Ops One", "Bungee Hairline", "Caveat Brush", "Comic Relief", "Crimson Text", "DM Serif Display", "Emilys Candy", "Frijole", "GFS Baskerville", "Germania One", "Google Sans Code", "Hammersmith One", "Inter", "Kosugi Maru", "Lobster", "Londrina Solid", "Montserrat", "Mystery Quest", "Pacifico", "Permanent Marker", "Pixelify Sans", "Poppins", "Rubik Scribble", "Secular One", "Shadows Into Light Two", "Space Grotesk", "Staatliches", "Zen Tokyo Zoo")
+val TEXT_FONTS = listOf("Hanken Grotesk", "Abril Fatface", "Anonymous Pro", "Anton", "Archivo Black", "Atomic Age", "Bangers", "Bebas Neue", "Black Ops One", "Bungee Hairline", "Caveat Brush", "Comic Relief", "Crimson Text", "DM Serif Display", "Emilys Candy", "Frijole", "GFS Baskerville", "Germania One", "Google Sans Code", "Hammersmith One", "Inter", "Kosugi Maru", "Lobster", "Londrina Solid", "Montserrat", "Mystery Quest", "Pacifico", "Permanent Marker", "Pixelify Sans", "Poppins", "Rubik Scribble", "Secular One", "Shadows Into Light Two", "Space Grotesk", "Staatliches", "Zen Tokyo Zoo", "Lora", "Gelasio", "DM Sans", "Roboto", "Fira Sans", "Cardo", "Liberation Mono")
 
 val TEXT_COLOURS = listOf("#ffffff", "#000000", "#cbf53f", "#ffd60a", "#ff9f0a", "#ff375f", "#bf5af2", "#0a84ff", "#30d158")
 
@@ -297,6 +298,7 @@ fun PackagePanel(
                 PackageTileSmall(
                     name = pkg.name,
                     tint = tileColour(pkg),
+                    packageId = pkg.id,
                     selected = pkg.id in applied,
                     enabled = clip != null || shelf == Shelf.Transitions,
                 ) { editor.applyPackage(pkg.kind, pkg.id, pkg.name) }
@@ -346,7 +348,7 @@ private fun LinkStrength(
 private fun tileColour(pkg: PackageInfo): Brush = SolidColor(ConcatColors.launchRaised)
 
 @Composable
-private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enabled: Boolean, packageId: String? = null, onClick: () -> Unit) {
     Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val shape = RoundedCornerShape(Radii.md)
         Box(
@@ -356,6 +358,15 @@ private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enab
                 .clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
+            val icon = if (packageId != null) rememberPackageIcon(packageId) else 0
+            if (icon != 0) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(icon),
+                    contentDescription = null,
+                    alpha = if (enabled) 1f else 0.4f,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             if (tint == null) {
                 ConcatIcon(ConcatIcons.EyeOff, tint = ConcatColors.fgMuted, size = 22.dp)
             } else if (selected) {

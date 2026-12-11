@@ -229,7 +229,7 @@ jobs:
           {
             android-native/build-rust.sh release ${{ matrix.target }}
             cd android-native
-            ./gradlew --no-daemon assembleRelease -Pabis=${{ matrix.android_abi }} ${{ !matrix.ship && '-Psmoke=true' || '' }} -PsourceUrl=${{ github.server_url }}/${{ github.repository }} -PsiteUrl=${{ vars.SITE_URL }}
+            ./gradlew --no-daemon assembleRelease -Pabis=${{ matrix.android_abi }} ${{ !matrix.ship && '-Psmoke=true' || '' }}
           } 2>&1 | tee src/build.log
           ls -l "$APK"
 

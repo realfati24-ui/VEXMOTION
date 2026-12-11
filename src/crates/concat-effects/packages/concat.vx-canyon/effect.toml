@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-canyon"
+name = "Canyon"
+kind = "audio"
+category = "Space"
+order = 101
+description = "Wide open rock: a few long, far-off echoes."
+
+[[param]]
+key = "size"
+label = "Distance"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[ffmpeg]
+chain = "aecho=0.8:0.9:{round(300 + size * 6)}|{round(600 + size * 9)}:0.45|0.25"

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-golden-skin"
+name = "Golden Skin"
+kind = "filter"
+category = "Portrait"
+order = 106
+intensity = "amount"
+description = "A sun-kissed warmth through the whole picture."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 80
+
+[[param]]
+key = "warmth"
+label = "Warmth"
+unit = "%"
+min = -50
+max = 50
+step = 1
+default = 0
+
+[[param]]
+key = "fade"
+label = "Fade"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

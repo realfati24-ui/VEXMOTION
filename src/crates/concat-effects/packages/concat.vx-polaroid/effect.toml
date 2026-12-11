@@ -5,61 +5,41 @@ format = 2
 
 [effect]
 id = "concat.vx-polaroid"
-name = "Polaroid"
+name = "Polaroid Frame"
 kind = "effect"
 category = "Film"
-order = 230
-description = "The picture is set in a white instant-photo card, tilted a little, with a faded warm print inside."
+order = 57
+description = "The picture set in an instant-photo frame: paper border with the wide strip at the bottom."
 
 [[param]]
 key = "border"
 label = "Border"
 unit = "%"
 min = 2
-max = 15
+max = 20
 step = 0.5
-default = 6
+default = 7
+animate = true
 
 [[param]]
 key = "bottom"
-label = "Chin"
+label = "Bottom strip"
 unit = "%"
 min = 0
-max = 25
+max = 30
 step = 0.5
 default = 12
-
-[[param]]
-key = "tilt"
-label = "Tilt"
-unit = "°"
-min = -8
-max = 8
-step = 0.5
-default = -2
 animate = true
 
 [[param]]
-key = "size"
-label = "Card size"
-unit = "%"
-min = 70
-max = 100
-step = 1
-default = 92
-animate = true
-
-[[param]]
-key = "fade"
-label = "Fade"
-unit = "%"
+key = "paper"
+label = "Paper"
+type = "enum"
+values = [0, 1, 2]
+labels = ["White", "Cream", "Black"]
 min = 0
-max = 100
-step = 1
-default = 30
+max = 2
+default = 0
 
 [wgsl]
 entry = "effect.wgsl"
-
-[card]
-moment = 0.5

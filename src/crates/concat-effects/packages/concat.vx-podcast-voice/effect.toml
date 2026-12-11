@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-podcast-voice"
+name = "Podcast Voice"
+kind = "audio"
+category = "Voice"
+order = 104
+description = "A warm, even, close-up speaking voice."
+
+[[param]]
+key = "warmth"
+label = "Warmth"
+min = 0
+max = 10
+step = 0.5
+default = 4
+
+[ffmpeg]
+chain = "highpass=f=80,equalizer=f=180:t=q:w=1:g={fixed(warmth * 0.5, 2)},acompressor=threshold=0.1:ratio=3:attack=10:release=120:makeup=2,equalizer=f=4500:t=q:w=1.4:g=2.5,alimiter=limit=0.95"

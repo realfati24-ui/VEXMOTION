@@ -187,49 +187,55 @@ Relief Regular/Bold, Crimson Text Regular/Bold/Italic, GFS Baskerville), each wi
 the choice is saved as the title's `fontFamily`. The names are plain chips, not drawn in their own typeface.
 Unbuilt, untested.
 
-## Phase 3i - animations, more effects, more transitions (2026-12-11)
+## Phase 3i - second batch of effects (2026-12-11)
 
-**45 new packages** (a folder each under `src/crates/concat-effects/packages/`, nothing in Rust names them). Every
-shader was run through naga 30.0.1 (the version `Cargo.lock` pins) on the host's stitched module and drawn on a
-software Vulkan device (Mesa lavapipe); frames were looked at, not only validated.
+36 more `concat.vx-*` packages (59 in all, beside the 5 camera ones; 221 packages in the catalogue before and after the
+guard). Basic: Stretch Pulse, Constant Spin, Coin Flip, Round Corners, Card Shadow. Distort: Skew, Jelly Wobble, Tunnel,
+Little Planet. Cutout: Circle Crop. Film: Polaroid Frame. Glitch: Slice Shift, Block Glitch. Retro: Interlace Jitter,
+LED Screen, Handheld Green, Amber Terminal. Split & Mirror: Strip Shift. Color: Invert, Channel Swap, Gradient Map (5
+palettes), Split Tone, Mono Tint, Day for Night. Stylize: Blueprint, Comic Ink. Light: Anamorphic Streak, Shine Sweep.
+Blur: Spin Blur, Lens Blur, Radial Focus, Frosted Glass. Shake: Jitter, Pendulum. Flash: Exposure Pulse, Negative Flash.
+Same caveats as before: unbuilt, the shaders never put through naga, and a package that fails to load is left out by the
+guard in `catalogue.rs` instead of crashing the app.
 
-| Group | Packages |
-|---|---|
-| **Animation** (new shelf; entrances, 10) | Pop In, Slide In, Bounce In, Spin In, Flip In, Blur In, Swing In, Glitch In, Elastic In, Unveil |
-| **Animation** (loops, 7) | Heartbeat, Float, Wobble, Pendulum, Spin Loop, Jitter, Rubber Band |
-| Effects (14) | Radial Blur, Directional Blur (Blur); Shine Sweep, Bokeh Lights, Sparkle, Lightning (Light); Snowfall, Rain (Scenery); Anaglyph 3D (Glitch); Comic Toon, Oil Paint (Stylize); Polaroid (Film); Magnifier (Distort); Infrared (Color) |
-| Transitions (14) | Flip Card, Kaleidoscope (Spin); Pixel Dissolve, Burn Dissolve (Dissolve); Heart, Star, Diamond, Checker Grow, Wind (Wipe); Slice Slide, Film Roll, Bounce Push (Slide); Whirl Zoom (Zoom); Dip to Colour (Basic) |
+## Phase 3j - more of everything (2026-12-11)
 
-Entrances time themselves on `clip_time`, so they play from the clip's first frame. There are no exit animations: an
-effect is not told where its clip ends. Each package's export fallback is an FFmpeg `xfade` name where one fits.
-New category art: `cat_animation.webp` (`make_category_art.py` has an `Animation` case).
+New `concat.vx-*` packages in every kind (catalogue now 280 packages, 111 effects, 85 filters, 42 transitions, 42 audio):
 
-**A defect found and fixed.** `cargo test -p concat-effects` failed before this change:
-`every_scene_linear_package_probes_its_default_and_every_slider_bound` wanted probes for the 28 Camera 3D and
-`concat.vx-` packages of phases 3d-3h, which had no `fixtures.toml`. They have one now. **These probes are pinned from
-a software renderer, not a phone GPU**: they catch regressions, they do not prove correctness on a device. If
-`concat-render`'s GPU suite reports a probe off by more than its tolerance on your hardware, re-pin that value.
+- **28 filters** (display-space WGSL, each with Amount, Warmth and Fade): Cinematic (Blockbuster, Moonlit, Desert Heat,
+  Noir Blue), Portrait (Soft Skin, Porcelain, Golden Skin), Food (Fresh Bite, Cafe Warm, Sweet Treat), Scenery (Alpine,
+  Misty Morning, Deep Forest), Retro (Gold Roll, Faded Print, Sepia Classic, Cross Process), Vibe (Pastel Dream, Cyber
+  Pink, Sunset Haze), Black & White (Silver Print, Ink Black), Film (Tungsten, Fuji Green), Everyday (Clean Bright, Crisp
+  Pop), Adjust (Lift Shadows, Matte Black).
+- **14 transitions** (fallback `cross-fade`): Checker Flip, Mosaic Flip, Pixel Dissolve, Wave Wipe, Slice Slide, Flip Card,
+  Swirl Cut, Ripple Cut, Pixel Morph, Dip to Colour, Bounce Push, Burn Dissolve, Stripe Wipe, Scale Out.
+- **17 audio effects** (FFmpeg chains using stock filters only): Voice (Deep, Monster, Alien, Walkie Talkie, Podcast,
+  Underwater), Space (Small Room, Canyon, Dreamy Space), Tone (Lo-Fi Tape, Bit Crusher, Presence Boost, Flanger Sweep),
+  Clean (Wide Stereo, Noise Gate, De-Hum, Punch Compressor).
+- **Fonts: 7 more families** (Lora, Gelasio, DM Sans, Roboto, Fira Sans, Cardo, Liberation Mono; the first four are
+  variable fonts, drawn at their regular default weight), `BASE_FONTS` now 63 entries, about 3.8 MB more in the app, and
+  all 43 families are in the text panel's Font row. Licences in `concat-text/fonts/LICENSE-*.txt`.
 
-**A second catch.** The load guard in `catalogue.rs` silently dropped two of my packages (`vx-rain`, `vx-lightning`)
-because `intensity` is a reserved knob name. They were renamed. With the guard in place a broken `concat.vx-` package
-disappears without failing a test, so after adding one run
-`cargo test -p concat-effects -- --nocapture 2>&1 | grep "left out"` and expect nothing. All 78 tests pass and nothing
-is left out now (rustc 1.91 with `--ignore-rust-version`; the repo pins 1.95). The guard can be removed.
+Risks: the load guard covers a package that fails to load, but not an audio chain that loads and then fails inside
+FFmpeg at export. Try each audio effect once on a clip and export. Unbuilt and untested here.
 
-Not run: `concat-render`'s GPU tests, the Android build, and anything on a device. Not done: exit animations,
-per-clip "in / out / combo" pickers in the editor UI (the packs appear on the Effects and Transitions shelves like any
-other), and keyframes on knobs from the app (see 3b). `scripts/vexmotion_effects/` holds the generator and checker.
+## Phase 3k - app icon and an icon for every package (2026-12-11)
 
-## Release preparation for self-hosted distribution (2026-12-11)
+- **App icon = the new V logo** (uploaded image, transparent background): launcher icons in all densities
+  (`mipmap-*/ic_launcher.png`, `ic_launcher_round.png`), the adaptive-icon foreground and a themed (monochrome) layer
+  (`ic_launcher_foreground.png`, `ic_launcher_monochrome.png`, the adaptive XML points at them), the splash icon
+  (`drawable-nodpi/vex_splash_icon.png`), the logo in the home header (`vex_logo.png`), a 512 px store icon and a
+  full-size logo in `assets/vexmotion/`.
+- **280 package icons** `drawable-nodpi/pkg_<id>.webp` (128 px, about 720 KB in all): a silver-and-red pictogram on a
+  dark tile for every effect, filter, transition and audio package, chosen by what the package does (about 110
+  drawings, a kind mark in the corner: spark = effect, lens = filter, double arrow = transition, bars = audio). No two
+  files are the same; packages that share a drawing differ in pose and detail. The catalogue tile shows the package's
+  own icon first, then its category picture, then two letters.
+- `android-native/scripts/make_package_icons.py` redraws them (numpy and Pillow). `res/raw/keep.xml` keeps them through
+  resource shrinking. Unbuilt, untested here; check on a device that the adaptive icon is not cropped.
 
-- `.github/workflows/release.yml` (the old one had been trimmed away): on a `v*` tag it refuses to run without the signing
-  secrets, calls `mobile.yml` with `sign: true`, waits for the emulator smoke tests, then publishes the APK,
-  `SHA256SUMS` and `version.json` as a GitHub release.
-- `mobile.yml` passes `-PsourceUrl` (this repository) and `-PsiteUrl` (repository variable `SITE_URL`) to Gradle; Settings >
-  About shows "Source code" and "Privacy policy" links (strings `vexAbout.source`, `vexAbout.privacy` in `en.json`, `id.json`).
-- `docs/site/`: download page, privacy policy (fill in the date and your email), `RELEASING.md` (keystore, secrets, per-release steps).
-- Network use found while writing the policy: model downloads from Hugging Face, and the sound library from
-  `concatapp/assets` (the Concat author's repository, `models.rs`). The desktop updater (`updates.rs`) is not wired into the phone.
-- **Still unverified: nothing here has been built.** The first CI run will show whether the APK builds, and whether the
-  Kotlin edits compile (`LocalUriHandler` import, `BuildConfig` fields). The release APK in `build.gradle.kts` is signed with
-  the debug key until `release.yml` re-signs it, so never publish an APK from a plain local `assembleRelease`.
+## Phase 3l - package icons in the clip's effect lists (2026-12-11)
+
+`ui/editor/PackageArt.kt` holds the lookup (`packageIconRes`, `rememberPackageIcon`). The icon now also shows on each
+applied-effect card in the catalogue sheet (next to the name and switch) and in the quick strip of the effects panel
+(behind the "applied" check mark). Unbuilt, untested here.

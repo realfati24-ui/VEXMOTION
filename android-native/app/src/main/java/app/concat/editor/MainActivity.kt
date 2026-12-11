@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.concat.editor.ui.theme.frame3d
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf

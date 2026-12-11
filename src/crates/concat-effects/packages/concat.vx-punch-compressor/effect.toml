@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-punch-compressor"
+name = "Punch Compressor"
+kind = "audio"
+category = "Clean"
+order = 103
+description = "Evens out loud and quiet parts for a tighter, punchier sound."
+
+[[param]]
+key = "punch"
+label = "Punch"
+min = 0
+max = 10
+step = 0.5
+default = 5
+
+[ffmpeg]
+chain = "acompressor=threshold={fixed(0.3 - punch * 0.02, 3)}:ratio={fixed(2 + punch * 0.5, 1)}:attack=15:release=100:makeup={fixed(1 + punch * 0.3, 2)},alimiter=limit=0.95"

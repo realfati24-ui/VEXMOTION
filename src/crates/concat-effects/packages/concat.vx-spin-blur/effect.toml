@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-spin-blur"
+name = "Spin Blur"
+kind = "effect"
+category = "Blur"
+order = 75
+description = "A blur that swirls round a point, as if the camera were rotating during the shot."
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = 0
+max = 40
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "x"
+label = "Centre across"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "y"
+label = "Centre down"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

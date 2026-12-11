@@ -142,14 +142,6 @@ def transition(kind):
 def make(cat):
     base=scene(False,3)
     c=cat
-    if c=='Animation':
-        o=base.copy()*0.25; sc=.5
-        for cx,al in [(.22,.25),(.36,.4),(.5,.65),(.66,1.0)]:
-            u=(X-cx)/sc+.5; v=(Y-.5)/sc+.5
-            mask=((u>=0)&(u<=1)&(v>=0)&(v<=1))[...,None]
-            cp=base[(np.clip(v,0,.999)*(S-1)).astype(int),(np.clip(u,0,.999)*(S-1)).astype(int)]
-            o=np.where(mask,o*(1-al)+cp*al,o)
-        return o
     if c=='Cinematic': return bars(vig(contrast(tint(hue(base,-12),(.0,.35,.45),.18),1.25),.5),.15)
     if c=='Retro': return grain(vig(shift_ch(tint(sat(base,.75),(.9,.65,.4),.25),3),.5),.09)*np.where((np.floor(Y*S/3)%2==0)[...,None],1.0,.86)
     if c=='Everyday': return np.clip(sat(contrast(base,1.12),1.25)*1.06,0,1)

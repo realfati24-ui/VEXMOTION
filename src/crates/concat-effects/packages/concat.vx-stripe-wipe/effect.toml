@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-stripe-wipe"
+name = "Stripe Wipe"
+kind = "transition"
+category = "Wipe"
+order = 112
+description = "Stripes sweep across in alternate directions, like blinds being drawn from both sides."
+
+[[param]]
+key = "stripes"
+label = "Stripes"
+min = 2
+max = 40
+step = 1
+default = 12
+
+[transition]
+fallback = "cross-fade"
+entry = "effect.wgsl"
