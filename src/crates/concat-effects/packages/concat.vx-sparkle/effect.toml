@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-sparkle"
+name = "Sparkle"
+kind = "effect"
+category = "Light"
+order = 226
+description = "Small stars blink on across the picture, each with a bright core and a cross of light."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 4
+max = 24
+step = 1
+default = 10
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "%"
+min = 10
+max = 100
+step = 1
+default = 55
+animate = true
+
+[[param]]
+key = "speed"
+label = "Twinkle speed"
+unit = "x"
+min = 0.2
+max = 4
+step = 0.1
+default = 1.2
+animate = true
+
+[[param]]
+key = "glow"
+label = "Glow"
+unit = "%"
+min = 0
+max = 200
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

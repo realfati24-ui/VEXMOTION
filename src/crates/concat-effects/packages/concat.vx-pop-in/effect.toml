@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-pop-in"
+name = "Pop In"
+kind = "effect"
+category = "Animation"
+order = 200
+description = "The picture pops up from nothing, overshoots its size a little and settles."
+
+[[param]]
+key = "duration"
+label = "Duration"
+unit = "s"
+min = 0.1
+max = 3
+step = 0.1
+default = 0.5
+
+[[param]]
+key = "overshoot"
+label = "Overshoot"
+min = 0
+max = 4
+step = 0.1
+default = 1.4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.25

@@ -103,6 +103,7 @@ import app.concat.editor.ui.theme.Dimens
 import app.concat.editor.ui.theme.Motion
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
+import app.concat.editor.ui.theme.frame3d
 import kotlinx.coroutines.delay
 
 /** Which row of tools shows when nothing is selected. */
@@ -272,7 +273,8 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                         Modifier.size(w, h)
                             .clip(RoundedCornerShape(Radii.sm))
                             .background(Color.Black)
-                            .border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.sm)),
+                            .border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.sm))
+                            .frame3d(arm = 12.dp, thickness = 3.dp, inset = 2.dp),
                     ) {
                         PreviewSurface(model, Modifier.fillMaxSize())
                         if (ui.previewSlower) SlowerPreviewNote(Modifier.align(Alignment.BottomCenter))
@@ -382,11 +384,11 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                         onClose = close,
                                     )
                                 }
-                                Panel.TextNew -> TextPanel(null, { c, s, col, wt -> model.saveText(null, c, s, col, wt) }, close)
+                                Panel.TextNew -> TextPanel(null, { c, s, col, wt, fam -> model.saveText(null, c, s, col, wt, fam) }, close)
                                 Panel.TextEdit -> selected?.let { clip ->
                                     TextPanel(
                                         clip,
-                                        { c, s, col, wt -> model.saveText(clip.id, c, s, col, wt) },
+                                        { c, s, col, wt, fam -> model.saveText(clip.id, c, s, col, wt, fam) },
                                         close,
                                         caption = view?.tracks?.firstOrNull { it.id == clip.trackId }?.captions != null,
                                     )

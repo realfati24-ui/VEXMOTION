@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-infrared"
+name = "Infrared"
+kind = "effect"
+category = "Color"
+order = 232
+description = "False colour in the manner of infrared film: foliage glows pale pink and the sky goes dark."
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[[param]]
+key = "foliage"
+label = "Foliage glow"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-solarize"
+name = "Solarize"
+kind = "effect"
+category = "Color"
+order = 33
+description = "Every tone brighter than the threshold flips to its negative, the way an over-exposed print does."
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

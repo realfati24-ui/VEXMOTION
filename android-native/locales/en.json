@@ -1210,6 +1210,8 @@
   "tray.undo": "Undo ({0})",
   "tray.zoomToFit": "Zoom to fit",
   "vexAbout.basedOn": "Based on Concat by Jareer Abdullah, free software under AGPL-3.0-or-later.",
+  "vexAbout.privacy": "Privacy policy",
+  "vexAbout.source": "Source code (AGPL-3.0)",
   "vexHome.continueEditing": "Continue editing",
   "vexHome.continueNone": "Nothing to continue yet. Create a project to start.",
   "vexHome.createProject": "Create new project",

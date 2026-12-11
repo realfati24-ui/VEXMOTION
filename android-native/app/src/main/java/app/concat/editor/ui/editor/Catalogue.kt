@@ -8,6 +8,12 @@ import androidx.annotation.StringRes
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.Image
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.ConcatColors
 import androidx.compose.foundation.shape.CircleShape
@@ -230,6 +236,12 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
     }
 }
 
+/** The drawable showing a catalogue category (`cat_<category>`), or 0 when the build has none. */
+private fun categoryArt(context: android.content.Context, category: String): Int {
+    val slug = category.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+    return context.resources.getIdentifier("cat_$slug", "drawable", context.packageName)
+}
+
 @Composable
 private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(Radii.md)
@@ -244,12 +256,33 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, on
                 .border(1.dp, if (applied) ConcatColors.accent else ConcatColors.line, shape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                pkg.name.take(2),
-                color = if (applied) ConcatColors.accent else if (enabled) ConcatColors.fg else ConcatColors.fgDim,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            val context = LocalContext.current
+            val art = remember(pkg.category) { categoryArt(context, pkg.category) }
+            if (art != 0) {
+                // The category's picture, cropped differently for each package so a shelf is not a wall of one image.
+                val seed = pkg.id.hashCode()
+                val fx = 0.1f + ((seed ushr 3) and 0xFF) / 255f * 0.8f
+                val fy = 0.1f + ((seed ushr 11) and 0xFF) / 255f * 0.8f
+                Image(
+                    painterResource(art),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alpha = if (enabled) 1f else 0.4f,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = 1.7f
+                        scaleY = 1.7f
+                        transformOrigin = TransformOrigin(fx, fy)
+                    },
+                )
+                if (applied) Box(Modifier.fillMaxSize().background(ConcatColors.accentSoft))
+            } else {
+                Text(
+                    pkg.name.take(2),
+                    color = if (applied) ConcatColors.accent else if (enabled) ConcatColors.fg else ConcatColors.fgDim,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             if (applied) {
                 Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(ConcatColors.accent))
             }

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-anaglyph-3d"
+name = "Anaglyph 3D"
+kind = "effect"
+category = "Glitch"
+order = 227
+description = "Red and cyan images pulled apart for red-cyan 3D glasses, or just for the look of it."
+
+[[param]]
+key = "depth"
+label = "Depth"
+unit = "%"
+min = 0
+max = 6
+step = 0.1
+default = 1.5
+animate = true
+
+[[param]]
+key = "colour"
+label = "Keep colour"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

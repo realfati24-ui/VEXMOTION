@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-whirl-zoom"
+name = "Whirl Zoom"
+kind = "transition"
+category = "Zoom"
+order = 311
+description = "The camera spirals into the old shot, turning and streaking, and spirals out of the new one."
+
+[[param]]
+key = "turns"
+label = "Turn"
+unit = "°"
+min = 0
+max = 180
+step = 1
+default = 45
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[transition]
+xfade = "zoomin"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

@@ -51,6 +51,7 @@ import app.concat.editor.ui.theme.ConcatColors
 import app.concat.editor.ui.theme.ConcatType
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
+import app.concat.editor.ui.theme.frame3d
 
 /** One of the desktop's glyphs, tinted. */
 @Composable
@@ -206,6 +207,7 @@ fun ToolPanel(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = Radii.xl, topEnd = Radii.xl))
             .background(ConcatColors.launchPanel)
+            .frame3d(arm = 12.dp, thickness = 3.dp, inset = 8.dp)
             // Taps on the panel stay on the panel, never reaching the timeline below.
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
     ) {

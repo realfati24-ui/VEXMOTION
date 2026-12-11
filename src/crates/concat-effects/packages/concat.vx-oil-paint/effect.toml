@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-oil-paint"
+name = "Oil Paint"
+kind = "effect"
+category = "Stylize"
+order = 229
+description = "Detail is pooled into broad strokes of colour, as if the picture had been painted in oils."
+
+[[param]]
+key = "radius"
+label = "Brush size"
+min = 1
+max = 3
+step = 1
+default = 2
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

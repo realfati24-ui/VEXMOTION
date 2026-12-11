@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-kaleido-transition"
+name = "Kaleidoscope"
+kind = "transition"
+category = "Spin"
+order = 309
+description = "The shot folds into a turning kaleidoscope, changes behind it, and unfolds as the next."
+
+[[param]]
+key = "segments"
+label = "Segments"
+min = 3
+max = 12
+step = 1
+default = 6
+
+[[param]]
+key = "turn"
+label = "Turn"
+unit = "°"
+min = 0
+max = 180
+step = 1
+default = 60
+
+[transition]
+xfade = "radial"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

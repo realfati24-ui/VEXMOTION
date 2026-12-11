@@ -1210,6 +1210,8 @@
   "tray.undo": "Urungkan ({0})",
   "tray.zoomToFit": "Zoom agar pas",
   "vexAbout.basedOn": "Berbasis Concat oleh Jareer Abdullah, perangkat lunak bebas di bawah AGPL-3.0-or-later.",
+  "vexAbout.privacy": "Kebijakan privasi",
+  "vexAbout.source": "Kode sumber (AGPL-3.0)",
   "vexHome.continueEditing": "Lanjutkan mengedit",
   "vexHome.continueNone": "Belum ada yang bisa dilanjutkan. Buat proyek untuk mulai.",
   "vexHome.createProject": "Buat proyek baru",

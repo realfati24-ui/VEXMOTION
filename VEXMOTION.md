@@ -140,3 +140,96 @@ document model and both renderers, the camera is built as five built-in effect p
 into GitHub. `mobile.yml` now runs a "Make the scripts executable" step after each checkout (every `*.sh`, `*.py`
 and `gradlew`), which also covers the scripts that call each other. If the repository is used from a machine with git,
 the bit can be kept in the index too: `git update-index --chmod=+x src/scripts/*.sh scripts/ci/*.sh scripts/*.sh android-native/*.sh android-native/gradlew`.
+
+## Phase 3e - 3D frame on the camera card (2026-12-10)
+
+Every `concat.camera-*` package gained two knobs, `border` ("3D frame", 0..12 %, default 4) and `finish` (Gold, Silver,
+Black, Crimson). The frame is drawn inside the card's edge in the same shader, so it turns with the picture: bars with a
+bright rim, a flat face and a sunken inner slope, mitred at the diagonals, and a raised plate with a rivet in each of the
+four corners, lit from the top left. 0 turns it off. Same caveat as 3d: the shader was never run through naga.
+
+## Phase 3f - 3D corner frames on the app design (2026-12-10)
+
+`ui/theme/Frame3d.kt` adds `Modifier.frame3d(arm, thickness, inset, tint)`: a bevelled L-shaped bracket in each of the
+four corners (crimson, lit on the outer edges and shaded on the inner ones, drop shadow, a corner plate with a rivet),
+drawn over the content, never taking touches or changing layout; it skips areas too small to hold the four brackets.
+Where it is used: the whole app (an overlay just inside the system bars in `MainActivity`, so every screen has it),
+tool panels (`ToolPanel`), the editor's preview frame, the "continue editing" card and each project tile.
+To check on a device: that the root brackets do not hide the back or settings buttons in the top corners (if they do,
+shrink `arm` in `MainActivity`), and that the preview's brackets show over the video surface. Unbuilt, untested.
+
+## Phase 3g - pictures for the features (2026-12-10)
+
+- Every catalogue tile (effects, filters, transitions, audio) now shows a picture instead of two letters: 32 category
+  illustrations in `res/drawable-nodpi/cat_<category>.webp` (about 110 KB in all), drawn from an original sunset scene
+  treated the way the category is (blur, glitch, film, 3D card with gold frame, waveforms for audio, and so on).
+- Each package crops its category's picture differently, so a shelf is not one image repeated. These are
+  illustrations of the category, not renders of each package: the engine cannot draw a package's own preview here.
+- `android-native/scripts/make_category_art.py` regenerates them (numpy and Pillow). `res/raw/keep.xml` keeps them
+  through resource shrinking, since they are found by name.
+- Not covered: the toolbar tools keep their vector icons, and the home screen cards have no new pictures.
+
+## Phase 3h - more effects and fonts (2026-12-10)
+
+**Effects: 23 new packages, `concat.vx-*`** (a folder each under `src/crates/concat-effects/packages/`, same format as the
+Camera 3D ones; each knob can be keyframed in the manifest). Blur: Tilt Shift. Distort: Wave Warp, Heat Haze, Water
+Reflection, Drunk Vision, Glass Blocks, Bulge. Split & Mirror: Tile Repeat, Mirror Quad. Glitch: RGB Shift. Stylize:
+Edge Outline (over picture / on black / sketch), Emboss, Cross Hatch. Color: Thermal Vision, Night Vision, Solarize, Hue
+Cycle, Colour Pop. Light: Spotlight, God Rays. Film: Letterbox Bars. Shake: Ghost Trails. Basic: Breathing Zoom.
+They show under the existing category pictures. The load guard in `catalogue.rs` now also covers `concat.vx-`: a package
+whose shader fails to load is left out instead of stopping the app. Run `cargo test -p concat-effects` and
+`cargo test -p concat-render`, then remove the guard.
+
+**Fonts: 5 more families** bundled in `concat-text/fonts` (Poppins Regular/Medium/Bold, Anonymous Pro Regular/Bold, Comic
+Relief Regular/Bold, Crimson Text Regular/Bold/Italic, GFS Baskerville), each with its SIL OFL licence file;
+`BASE_FONTS` went from 41 to 52 entries. About 1.3 MB more in the app.
+**Font picker:** the text panel (new text, edit text, captions) now has a "Font" row listing all 36 bundled families;
+the choice is saved as the title's `fontFamily`. The names are plain chips, not drawn in their own typeface.
+Unbuilt, untested.
+
+## Phase 3i - animations, more effects, more transitions (2026-12-11)
+
+**45 new packages** (a folder each under `src/crates/concat-effects/packages/`, nothing in Rust names them). Every
+shader was run through naga 30.0.1 (the version `Cargo.lock` pins) on the host's stitched module and drawn on a
+software Vulkan device (Mesa lavapipe); frames were looked at, not only validated.
+
+| Group | Packages |
+|---|---|
+| **Animation** (new shelf; entrances, 10) | Pop In, Slide In, Bounce In, Spin In, Flip In, Blur In, Swing In, Glitch In, Elastic In, Unveil |
+| **Animation** (loops, 7) | Heartbeat, Float, Wobble, Pendulum, Spin Loop, Jitter, Rubber Band |
+| Effects (14) | Radial Blur, Directional Blur (Blur); Shine Sweep, Bokeh Lights, Sparkle, Lightning (Light); Snowfall, Rain (Scenery); Anaglyph 3D (Glitch); Comic Toon, Oil Paint (Stylize); Polaroid (Film); Magnifier (Distort); Infrared (Color) |
+| Transitions (14) | Flip Card, Kaleidoscope (Spin); Pixel Dissolve, Burn Dissolve (Dissolve); Heart, Star, Diamond, Checker Grow, Wind (Wipe); Slice Slide, Film Roll, Bounce Push (Slide); Whirl Zoom (Zoom); Dip to Colour (Basic) |
+
+Entrances time themselves on `clip_time`, so they play from the clip's first frame. There are no exit animations: an
+effect is not told where its clip ends. Each package's export fallback is an FFmpeg `xfade` name where one fits.
+New category art: `cat_animation.webp` (`make_category_art.py` has an `Animation` case).
+
+**A defect found and fixed.** `cargo test -p concat-effects` failed before this change:
+`every_scene_linear_package_probes_its_default_and_every_slider_bound` wanted probes for the 28 Camera 3D and
+`concat.vx-` packages of phases 3d-3h, which had no `fixtures.toml`. They have one now. **These probes are pinned from
+a software renderer, not a phone GPU**: they catch regressions, they do not prove correctness on a device. If
+`concat-render`'s GPU suite reports a probe off by more than its tolerance on your hardware, re-pin that value.
+
+**A second catch.** The load guard in `catalogue.rs` silently dropped two of my packages (`vx-rain`, `vx-lightning`)
+because `intensity` is a reserved knob name. They were renamed. With the guard in place a broken `concat.vx-` package
+disappears without failing a test, so after adding one run
+`cargo test -p concat-effects -- --nocapture 2>&1 | grep "left out"` and expect nothing. All 78 tests pass and nothing
+is left out now (rustc 1.91 with `--ignore-rust-version`; the repo pins 1.95). The guard can be removed.
+
+Not run: `concat-render`'s GPU tests, the Android build, and anything on a device. Not done: exit animations,
+per-clip "in / out / combo" pickers in the editor UI (the packs appear on the Effects and Transitions shelves like any
+other), and keyframes on knobs from the app (see 3b). `scripts/vexmotion_effects/` holds the generator and checker.
+
+## Release preparation for self-hosted distribution (2026-12-11)
+
+- `.github/workflows/release.yml` (the old one had been trimmed away): on a `v*` tag it refuses to run without the signing
+  secrets, calls `mobile.yml` with `sign: true`, waits for the emulator smoke tests, then publishes the APK,
+  `SHA256SUMS` and `version.json` as a GitHub release.
+- `mobile.yml` passes `-PsourceUrl` (this repository) and `-PsiteUrl` (repository variable `SITE_URL`) to Gradle; Settings >
+  About shows "Source code" and "Privacy policy" links (strings `vexAbout.source`, `vexAbout.privacy` in `en.json`, `id.json`).
+- `docs/site/`: download page, privacy policy (fill in the date and your email), `RELEASING.md` (keystore, secrets, per-release steps).
+- Network use found while writing the policy: model downloads from Hugging Face, and the sound library from
+  `concatapp/assets` (the Concat author's repository, `models.rs`). The desktop updater (`updates.rs`) is not wired into the phone.
+- **Still unverified: nothing here has been built.** The first CI run will show whether the APK builds, and whether the
+  Kotlin edits compile (`LocalUriHandler` import, `BuildConfig` fields). The release APK in `build.gradle.kts` is signed with
+  the debug key until `release.yml` re-signs it, so never publish an APK from a plain local `assembleRelease`.

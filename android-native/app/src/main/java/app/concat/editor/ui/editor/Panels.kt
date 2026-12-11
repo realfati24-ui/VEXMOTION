@@ -150,6 +150,9 @@ fun FadePanel(clip: Clip, onApply: (Double, Double) -> Unit, onClose: () -> Unit
     }
 }
 
+/** The families the engine bundles for titles (concat-text/fonts), the default first. */
+val TEXT_FONTS = listOf("Hanken Grotesk", "Abril Fatface", "Anonymous Pro", "Anton", "Archivo Black", "Atomic Age", "Bangers", "Bebas Neue", "Black Ops One", "Bungee Hairline", "Caveat Brush", "Comic Relief", "Crimson Text", "DM Serif Display", "Emilys Candy", "Frijole", "GFS Baskerville", "Germania One", "Google Sans Code", "Hammersmith One", "Inter", "Kosugi Maru", "Lobster", "Londrina Solid", "Montserrat", "Mystery Quest", "Pacifico", "Permanent Marker", "Pixelify Sans", "Poppins", "Rubik Scribble", "Secular One", "Shadows Into Light Two", "Space Grotesk", "Staatliches", "Zen Tokyo Zoo")
+
 val TEXT_COLOURS = listOf("#ffffff", "#000000", "#cbf53f", "#ffd60a", "#ff9f0a", "#ff375f", "#bf5af2", "#0a84ff", "#30d158")
 
 fun colourOf(hex: String): Color = try {
@@ -165,7 +168,7 @@ fun colourOf(hex: String): Color = try {
 @Composable
 fun TextPanel(
     existing: Clip?,
-    onSave: (content: String, size: Double, colour: String, weight: Double) -> Unit,
+    onSave: (content: String, size: Double, colour: String, weight: Double, family: String) -> Unit,
     onClose: () -> Unit,
     caption: Boolean = false,
 ) {
@@ -175,10 +178,11 @@ fun TextPanel(
     var size by remember(existing?.id) { mutableFloatStateOf((style?.optDouble("fontSize", 0.07) ?: 0.07).toFloat()) }
     var colour by remember(existing?.id) { mutableStateOf(style?.optString("color", "#ffffff") ?: "#ffffff") }
     var weight by remember(existing?.id) { mutableStateOf(style?.optDouble("fontWeight", 700.0) ?: 700.0) }
+    var family by remember(existing?.id) { mutableStateOf(style?.optString("fontFamily", "")?.ifBlank { null } ?: TEXT_FONTS.first()) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(existing?.id) { if (existing == null) focus.requestFocus() }
     fun save() {
-        if (content.isNotBlank()) onSave(content.trim(), size.toDouble(), colour, weight)
+        if (content.isNotBlank()) onSave(content.trim(), size.toDouble(), colour, weight, family)
         onClose()
     }
 
@@ -206,6 +210,11 @@ fun TextPanel(
             ChoiceChip(stringResource(R.string.textPanel_regular), selected = weight < 600, onClick = { weight = 400.0 })
             ChoiceChip(stringResource(R.string.textPanel_bold), selected = weight >= 600 && weight < 800, onClick = { weight = 700.0 })
             ChoiceChip(stringResource(R.string.phonePanels_black), selected = weight >= 800, onClick = { weight = 900.0 })
+        }
+        PanelLabel(stringResource(R.string.textPanel_font))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            // A title that names a family the machine has not got falls back to another face, so every name here is one the build bundles.
+            for (name in (TEXT_FONTS + family).distinct()) ChoiceChip(name, selected = name == family, onClick = { family = name })
         }
         ValueSlider(stringResource(R.string.common_size), size, 0.03f..0.2f, { "${(it * 100).toInt()}" }, onChange = { size = it })
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

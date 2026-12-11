@@ -1,0 +1,73 @@
+name: Release
+
+# Push a tag like v0.2.14 (or run this by hand): builds the phone app, signs it with the
+# repository's key, waits for the emulator smoke tests, and publishes a GitHub release holding
+#   VEXMOTION-<version>-android-arm64.apk, SHA256SUMS and version.json.
+# Put the three on the website (docs/site/). Needs the repository secrets ANDROID_KEYSTORE (base64),
+# ANDROID_KEYSTORE_PASSWORD and optionally ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD, and the
+# repository variable SITE_URL (the website's address, for the privacy link in the app).
+# The repository must be PUBLIC: the AGPL obliges you to offer the source to the app's users.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      # An APK signed with a throw-away key cannot be updated over by the next release, so a release
+      # with no key stops here instead of publishing one.
+      - name: The signing key is set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ] || { echo "::error::set the ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD secrets (see docs/site/RELEASING.md)"; exit 1; }
+
+  phone:
+    needs: preflight
+    uses: ./.github/workflows/mobile.yml
+    with:
+      sign: true
+    secrets: inherit
+
+  publish:
+    needs: phone
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: VEXMOTION-android-arm64
+          path: dist
+      - name: Checksums, version.json
+        run: |
+          set -euo pipefail
+          cd dist
+          apk=$(ls VEXMOTION-*-android-arm64.apk)
+          version=${apk#VEXMOTION-}; version=${version%-android-arm64.apk}
+          IFS=. read -r major minor patch <<< "${version%%-*}"
+          code=$(( (1<<24) + (major<<16) + (minor<<8) + patch ))
+          sha256sum "$apk" > SHA256SUMS
+          sha=$(cut -d' ' -f1 SHA256SUMS)
+          size=$(stat -c %s "$apk")
+          printf '{\n  "version": "%s",\n  "versionCode": %s,\n  "file": "%s",\n  "sha256": "%s",\n  "bytes": %s\n}\n' \
+            "$version" "$code" "$apk" "$sha" "$size" > version.json
+          cat SHA256SUMS version.json
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=${GITHUB_REF_NAME}
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then echo "::notice::run by hand: files are in the run's artifacts only"; exit 0; fi
+          gh release create "$tag" dist/*.apk dist/SHA256SUMS dist/version.json \
+            --title "VEXMOTION $tag" --notes-file docs/site/RELEASE_NOTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/*

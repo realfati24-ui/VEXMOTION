@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-mirror-quad"
+name = "Mirror Quad"
+kind = "effect"
+category = "Split & Mirror"
+order = 40
+description = "One side of the picture mirrored over the other, left to right, top to bottom or all four ways, round a centre you set."
+
+[[param]]
+key = "mode"
+label = "Mirror"
+type = "enum"
+values = [0, 1, 2]
+labels = ["Left to right", "Top to bottom", "All four ways"]
+min = 0
+max = 2
+default = 0
+
+[[param]]
+key = "x"
+label = "Centre across"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "y"
+label = "Centre down"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

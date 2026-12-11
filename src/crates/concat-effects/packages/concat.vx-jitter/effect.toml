@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-jitter"
+name = "Jitter"
+kind = "effect"
+category = "Animation"
+order = 215
+description = "The picture jumps a little every few frames, the hand-made feel of stop-motion."
+
+[[param]]
+key = "rate"
+label = "Jumps a second"
+min = 2
+max = 30
+step = 1
+default = 12
+
+[[param]]
+key = "amount"
+label = "Shift"
+unit = "%"
+min = 0
+max = 5
+step = 0.1
+default = 1
+animate = true
+
+[[param]]
+key = "rotate"
+label = "Turn"
+unit = "°"
+min = 0
+max = 5
+step = 0.1
+default = 1
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 100
+max = 120
+step = 1
+default = 104
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.3

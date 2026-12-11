@@ -11,6 +11,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.Modifier
+import app.concat.editor.ui.theme.frame3d
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +72,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             ConcatTheme {
+              Box(Modifier.fillMaxSize()) {
                 var open by rememberSaveable { mutableStateOf(opening) }
                 var tool by rememberSaveable { mutableStateOf(openingTool) }
                 // A new editor each time a project opens, even the same one again.
@@ -88,6 +96,9 @@ class MainActivity : ComponentActivity() {
                         tool = null
                     }, startTool = tool)
                 }
+                // The corner frames of the whole app, just inside the system bars; drawn only, so touches pass.
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).frame3d(arm = 12.dp, thickness = 3.dp, inset = 2.dp))
+              }
             }
         }
     }

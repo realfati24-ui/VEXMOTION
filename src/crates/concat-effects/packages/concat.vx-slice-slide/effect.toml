@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-slice-slide"
+name = "Slice Slide"
+kind = "transition"
+category = "Slide"
+order = 307
+description = "The shot breaks into strips that slide away, each in the opposite way to its neighbour."
+
+[[param]]
+key = "strips"
+label = "Strips"
+min = 3
+max = 24
+step = 1
+default = 8
+
+[[param]]
+key = "stagger"
+label = "Stagger"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[transition]
+xfade = "hlslice"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

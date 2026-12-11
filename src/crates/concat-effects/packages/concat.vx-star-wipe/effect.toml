@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-star-wipe"
+name = "Star Wipe"
+kind = "transition"
+category = "Wipe"
+order = 304
+description = "A five-pointed star opens from the centre, turning as it grows, and reveals the next shot."
+
+[[param]]
+key = "turns"
+label = "Turns"
+min = -2
+max = 2
+step = 0.25
+default = 0.5
+
+[[param]]
+key = "points"
+label = "Sharpness"
+unit = "%"
+min = 20
+max = 60
+step = 1
+default = 40
+
+[transition]
+xfade = "circleopen"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

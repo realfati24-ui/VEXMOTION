@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-pixel-dissolve"
+name = "Pixel Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 301
+description = "The next shot appears square by square in a random order."
+
+[[param]]
+key = "cells"
+label = "Squares"
+min = 8
+max = 80
+step = 1
+default = 32
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 50
+step = 1
+default = 10
+
+[transition]
+xfade = "pixelize"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

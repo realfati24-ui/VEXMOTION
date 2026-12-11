@@ -1,0 +1,20 @@
+# Pinned by drawing the shader once on a software Vulkan device (Mesa lavapipe) with the
+# picture of one colour below, at the start of a clip. Colours are in the working space:
+# linear light, 1.0 the white of an SDR picture. Re-pin on a real GPU if a value drifts.
+
+[[probe]]
+name = "default"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.625, 0.412109, 0.265137, 1]
+
+[[probe]]
+name = "minimum"
+at = "min"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.735352, 0.484863, 0.312012, 1]
+
+[[probe]]
+name = "maximum"
+at = "max"
+input = [0.8, 0.5, 0.3, 1]
+expect = [0.406738, 0.286377, 0.207764, 1]

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-hue-cycle"
+name = "Hue Cycle"
+kind = "effect"
+category = "Color"
+order = 34
+description = "Every colour travels round the colour wheel, slowly or fast, for as long as the clip plays."
+
+[[param]]
+key = "shift"
+label = "Start"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "°/s"
+min = 0
+max = 360
+step = 1
+default = 60
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 1.0

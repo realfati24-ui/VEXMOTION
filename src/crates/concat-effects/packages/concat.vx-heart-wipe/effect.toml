@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-heart-wipe"
+name = "Heart Wipe"
+kind = "transition"
+category = "Wipe"
+order = 303
+description = "A heart opens from the middle of the frame and grows until the next shot fills it."
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 50
+step = 1
+default = 8
+
+[transition]
+xfade = "circleopen"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

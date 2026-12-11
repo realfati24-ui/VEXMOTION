@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-wobble"
+name = "Wobble"
+kind = "effect"
+category = "Animation"
+order = 212
+description = "The picture wobbles like jelly, wider as it is shorter and the other way round."
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 20
+step = 0.5
+default = 6
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "x"
+min = 0.2
+max = 5
+step = 0.1
+default = 1.5
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 100
+max = 130
+step = 1
+default = 106
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.3

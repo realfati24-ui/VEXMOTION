@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-comic-toon"
+name = "Comic Toon"
+kind = "effect"
+category = "Stylize"
+order = 228
+description = "Flat bands of colour with a black ink line along every edge, like a page from a comic."
+
+[[param]]
+key = "levels"
+label = "Colour bands"
+min = 2
+max = 8
+step = 1
+default = 4
+
+[[param]]
+key = "edge"
+label = "Ink"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 65
+animate = true
+
+[[param]]
+key = "width"
+label = "Line width"
+min = 0.5
+max = 4
+step = 0.1
+default = 1.2
+animate = true
+
+[[param]]
+key = "punch"
+label = "Colour punch"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

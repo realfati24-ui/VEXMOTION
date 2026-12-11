@@ -405,7 +405,10 @@ object Commands {
     fun batch(commands: List<JSONObject>) = op("batch").put("commands", JSONArray().apply { commands.forEach { put(it) } })
 
     /** A title's style: the document's `TextStyle`; fields left out take its defaults. */
-    fun textStyle(content: String, fontSize: Double, color: String, base: JSONObject? = null, fontWeight: Double? = null): JSONObject =
+    fun textStyle(content: String, fontSize: Double, color: String, base: JSONObject? = null, fontWeight: Double? = null, fontFamily: String? = null): JSONObject =
         JSONObject(base?.toString() ?: "{}").put("content", content).put("fontSize", fontSize).put("color", color)
-            .apply { if (fontWeight != null) put("fontWeight", fontWeight) }
+            .apply {
+                if (fontWeight != null) put("fontWeight", fontWeight)
+                if (!fontFamily.isNullOrBlank()) put("fontFamily", fontFamily)
+            }
 }

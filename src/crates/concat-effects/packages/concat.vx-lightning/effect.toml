@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-lightning"
+name = "Lightning"
+kind = "effect"
+category = "Light"
+order = 233
+description = "Now and then the whole scene is lit by a flicker of lightning, then falls back into the dark."
+
+[[param]]
+key = "rate"
+label = "Chances a second"
+min = 0.2
+max = 4
+step = 0.1
+default = 0.8
+animate = true
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 150
+animate = true
+
+[[param]]
+key = "tint"
+label = "Blue tint"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-bounce-push"
+name = "Bounce Push"
+kind = "transition"
+category = "Slide"
+order = 312
+description = "The next shot shoves the old one out sideways, overshoots and rocks back into place."
+
+[[param]]
+key = "overshoot"
+label = "Overshoot"
+min = 0
+max = 3
+step = 0.1
+default = 1.2
+
+[[param]]
+key = "direction"
+label = "Pushes"
+type = "enum"
+values = [0, 1]
+labels = ["Left", "Right"]
+min = 0
+max = 1
+default = 0
+
+[transition]
+xfade = "slideleft"
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

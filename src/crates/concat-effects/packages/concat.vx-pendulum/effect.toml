@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-pendulum"
+name = "Pendulum"
+kind = "effect"
+category = "Animation"
+order = 213
+description = "The picture swings side to side like a pendulum hung from a point above or below it."
+
+[[param]]
+key = "angle"
+label = "Swing"
+unit = "°"
+min = 0
+max = 45
+step = 1
+default = 8
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+unit = "x"
+min = 0.2
+max = 3
+step = 0.1
+default = 0.8
+animate = true
+
+[[param]]
+key = "pivot"
+label = "Pivot height"
+unit = "%"
+min = -50
+max = 100
+step = 1
+default = 0
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 100
+max = 160
+step = 1
+default = 125
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.3
