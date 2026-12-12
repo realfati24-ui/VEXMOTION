@@ -56,6 +56,8 @@ object ConcatColors {
     /** Accent Red: icons, text, selection, the playhead. */
     val accent = Color(0xFFFF3048)
     val accentHover = Color(0xFFFF5468)
+    /** Compatibility token for UI components that use the secondary accent. */
+    val accent2 = accentHover
     val accentSoft = Color(0x33FF3048)
     /** Ink on an accent fill. */
     val onAccent = Color(0xFFFFFFFF)
