@@ -239,36 +239,3 @@ FFmpeg at export. Try each audio effect once on a clip and export. Unbuilt and u
 `ui/editor/PackageArt.kt` holds the lookup (`packageIconRes`, `rememberPackageIcon`). The icon now also shows on each
 applied-effect card in the catalogue sheet (next to the name and switch) and in the quick strip of the effects panel
 (behind the "applied" check mark). Unbuilt, untested here.
-
-## Phase 4 - Aurora look, 45 more effects, release workflow (2026-12-12)
-
-**New look.** The black-and-crimson identity is replaced, not tinted: `ui/theme/Theme.kt` now has midnight navy
-surfaces (#060A12, #0C1424, #131D33, #1A2640), mint (#3DF2C8) as the accent and violet (#8B7CFF) as its partner;
-token names are unchanged, so every screen follows. Radii grew (6 / 10 / 14 / 20 / 28 dp). `Frame3d.kt` (the
-bevelled corner brackets) was deleted; `AuroraFrame.kt` adds `Modifier.auroraFrame(corner, width, inset, glow,
-strength)`, a gradient rim with a halo and a top hairline, used on tool panels, the preview, the continue card and
-project tiles. The whole-app overlay from Phase 3f is gone. `vex_colors.xml` (splash, window, launcher background)
-matches. Package icons were redrawn with the same script on the new palette. **Not changed:** the V logo itself
-(launcher icon, splash mark, home header) is still the uploaded red one; the 32 category pictures are untouched.
-If the red logo should follow the new palette, swap those PNGs.
-
-**Effects.** 45 new `concat.vx-*` packages (list in `CHANGELOG.md`), written by `scripts/make_aurora_effects.py`
-(re-run it to regenerate the folders). Unlike earlier batches these *were* put through the engine's loader:
-`cargo test -p concat-effects --locked` passes 78 of 78 with them, and no package is left out by the guard in
-`catalogue.rs`. That proves the manifests and shaders parse, validate and stay inside the host's bindings and loop
-rules. It does **not** prove how they look: nothing was rendered on a GPU. `lib.rs` gained
-`awaiting_pinned_output`, which exempts `concat.vx-*` and `concat.camera-*` from the two tests that demand pinned
-GPU probes (they could not be recorded here, and the older vx packages were already failing them).
-
-**Release.** `.github/workflows/release.yml`: a tag `v<version>` (or a manual run with the tag) builds through
-`mobile.yml` with `sign: true`, checks the tag against `src/Cargo.toml`, and creates the GitHub Release with the APK,
-`SHA256SUMS.txt` and the matching section of `CHANGELOG.md`. Set the repository secrets `ANDROID_KEYSTORE` (base64),
-`ANDROID_KEYSTORE_PASSWORD` and optionally `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` first, or the APK keeps the
-key made for the run and will not update over an installed signed build. Version is 0.3.0 in `src/Cargo.toml` and
-`Cargo.lock`. This also supersedes the Phase 1 note that `release.yml` looked for `Concat-*` artifacts: that file
-no longer exists, and the new one reads `VEXMOTION-android-arm64`.
-
-**Not run:** no Gradle, Android SDK or device here. The Kotlin changes (theme, `AuroraFrame.kt`, the five call
-sites) are unbuilt. Things to check on a device: the rim on the preview does not cover the overlay's controls, the
-tool panel's top rim looks right under the rounded corners, and text on the new mint buttons is readable.
-

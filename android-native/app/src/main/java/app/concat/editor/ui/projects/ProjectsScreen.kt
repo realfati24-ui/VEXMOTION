@@ -77,7 +77,7 @@ import app.concat.editor.ui.theme.ConcatColors
 import app.concat.editor.ui.theme.ConcatType
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
-import app.concat.editor.ui.theme.auroraFrame
+import app.concat.editor.ui.theme.frame3d
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -503,7 +503,7 @@ private fun ContinueCard(card: ProjectCard, onClick: () -> Unit) {
     val shape = RoundedCornerShape(Radii.lg)
     Row(
         Modifier.fillMaxWidth().clip(shape).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, shape)
-            .auroraFrame(corner = Radii.lg, width = 1.2.dp)
+            .frame3d(arm = 12.dp, thickness = 3.dp, inset = 4.dp)
             .clickable(onClickLabel = stringResource(R.string.vexHome_continueEditing), onClick = onClick).padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -630,7 +630,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
             onLongClickLabel = stringResource(R.string.trackHeader_more),
         ),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg)).auroraFrame(corner = Radii.lg, width = 1.dp, glow = false, strength = 0.7f)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg)).frame3d(arm = 11.dp, thickness = 3.dp, inset = 4.dp)) {
             if (card.thumbnail != null) {
                 Image(card.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {

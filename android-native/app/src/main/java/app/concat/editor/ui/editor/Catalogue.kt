@@ -251,7 +251,7 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, on
         Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // A dark tile; the mint one marks what the clip already has.
+        // A dark tile; the crimson one marks what the clip already has.
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f).clip(shape)
                 .background(if (applied) ConcatColors.accentSoft else if (enabled) ConcatColors.raised else ConcatColors.well)

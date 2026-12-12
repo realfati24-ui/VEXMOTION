@@ -25,71 +25,68 @@ import app.concat.editor.R
 import app.concat.editor.api.ClipKind
 
 /*
- * VEXMOTION "Aurora": deep midnight navy surfaces under a mint-to-violet
- * glow. The tokens keep the names Concat's screens already read
- * (ConcatColors, ConcatTheme) so every screen follows the new look without
- * being rewritten; only the values changed. Mint is the main accent
- * (primary actions, selection, the playhead), violet its partner in
- * gradients and rims. The old black-and-crimson look is gone on purpose.
+ * VEXMOTION's identity on the phone: black, charcoal and crimson, drawn from
+ * the brand palette. The tokens keep the names Concat's screens already read
+ * (ConcatColors, ConcatTheme) so the 10,000 lines that use them follow the new
+ * look without being rewritten; only the values changed. Crimson is the one
+ * accent: primary actions, the selection and the playhead. No pink, no purple.
  */
 
 /** Surfaces, text, accent and status. */
 object ConcatColors {
-    // Surfaces, darkest to lightest: page, panel, raised, field.
-    val page = Color(0xFF060A12)
-    val launchPanel = Color(0xFF0C1424)
-    val launchRaised = Color(0xFF131D33)
-    val launchField = Color(0xFF1A2640)
-    val fieldActive = Color(0xFF243456)
-    val panel = Color(0xFF0C1424)
-    val raised = Color(0xFF131D33)
-    val well = Color(0xFF0A101D)
-    /** Hairlines: a cool blue-grey. */
-    val line = Color(0xFF22304D)
-    val lineStrong = Color(0xFF35476B)
+    // Surfaces, darkest to lightest: Background, Main, Secondary, Elevated.
+    val page = Color(0xFF090909)
+    val launchPanel = Color(0xFF121212)
+    val launchRaised = Color(0xFF1B1B1B)
+    val launchField = Color(0xFF242424)
+    val fieldActive = Color(0xFF2E2E2E)
+    val panel = Color(0xFF121212)
+    val raised = Color(0xFF1B1B1B)
+    val well = Color(0xFF0F0F0F)
+    /** Hairlines: the brand border, #303030. */
+    val line = Color(0xFF303030)
+    val lineStrong = Color(0xFF454545)
 
-    val fg = Color(0xFFEAF2FF)
-    val fgMuted = Color(0xFF93A4C2)
-    /** Hints and captions; keeps 4.5:1 on the page colour. */
-    val fgDim = Color(0xFF7487A8)
+    val fg = Color(0xFFF5F5F5)
+    val fgMuted = Color(0xFFA0A0A0)
+    /** Hints and captions; #7C7C7C keeps 4.5:1 on the page colour. */
+    val fgDim = Color(0xFF7C7C7C)
     val fgHot = Color(0xFFFFFFFF)
 
-    /** Aurora mint: icons, text, selection, the playhead. */
-    val accent = Color(0xFF3DF2C8)
-    val accentHover = Color(0xFF7AF7DB)
-    val accentSoft = Color(0x333DF2C8)
-    /** The partner colour in rims and gradients. */
-    val accent2 = Color(0xFF8B7CFF)
-    val accent2Soft = Color(0x338B7CFF)
+    /** Accent Red: icons, text, selection, the playhead. */
+    val accent = Color(0xFFFF3048)
+    val accentHover = Color(0xFFFF5468)
+    val accentSoft = Color(0x33FF3048)
     /** Ink on an accent fill. */
-    val onAccent = Color(0xFF04120F)
-    /** The fill of a primary button, with [onPrimary] on it. */
-    val primary = Color(0xFF14C9A0)
-    val primaryPressed = Color(0xFF0FA383)
-    val onPrimary = Color(0xFF03110D)
+    val onAccent = Color(0xFFFFFFFF)
+    /** Primary Red: the fill of a primary button, with [onPrimary] on it (4.9:1). */
+    val primary = Color(0xFFD91F36)
+    val primaryPressed = Color(0xFFB4172B)
+    val onPrimary = Color(0xFFF5F5F5)
 
-    val green = Color(0xFF4ADE80)
+    val green = Color(0xFF30D158)
     val warn = Color(0xFFFFB340)
-    val danger = Color(0xFFFF5A6E)
-    val meterLow = Color(0xFF3DF2C8)
+    val danger = Color(0xFFFF453A)
+    val meterLow = Color(0xFF34C759)
     val meterMid = Color(0xFFFFD60A)
-    val meterHigh = Color(0xFFFF5A6E)
+    val meterHigh = Color(0xFFFF453A)
 }
 
 /** A clip kind's colour and the darker well its body sits in. */
 data class KindColor(val color: Color, val well: Color)
 
 object KindColors {
-    // Cool, saturated hues so a clip's kind reads at a glance on the dark timeline.
-    val video = KindColor(Color(0xFF5E8BFF), Color(0xFF101A36))
-    val audio = KindColor(Color(0xFF2DE0B5), Color(0xFF0B2A24))
-    val image = KindColor(Color(0xFFF2B35E), Color(0xFF2C2110))
-    val text = KindColor(Color(0xFFFF7A8A), Color(0xFF341218))
-    val filter = KindColor(Color(0xFFFFD25E), Color(0xFF33290C))
-    val effect = KindColor(Color(0xFFB58CFF), Color(0xFF231845))
-    val adjustment = KindColor(Color(0xFF4FD0FF), Color(0xFF0E2634))
-    val transition = KindColor(Color(0xFFC7D3EA), Color(0xFF1D2638))
-    val shape = KindColor(Color(0xFF5CE1E6), Color(0xFF0C2A2E))
+    // Red, black, white and grey lead; the rest are cool or amber so a clip's
+    // kind still reads at a glance on the timeline without any pink or purple.
+    val video = KindColor(Color(0xFF5B6B7B), Color(0xFF1A2128))
+    val audio = KindColor(Color(0xFF2FB8A6), Color(0xFF0F2B27))
+    val image = KindColor(Color(0xFFB08A5C), Color(0xFF2B2216))
+    val text = KindColor(Color(0xFFD91F36), Color(0xFF3A0E15))
+    val filter = KindColor(Color(0xFFE0A030), Color(0xFF33260C))
+    val effect = KindColor(Color(0xFFE8743B), Color(0xFF3A1D0E))
+    val adjustment = KindColor(Color(0xFF4F8FD8), Color(0xFF14233A))
+    val transition = KindColor(Color(0xFFB8B8B8), Color(0xFF262626))
+    val shape = KindColor(Color(0xFF2FA6D1), Color(0xFF0F2A35))
 
     fun of(kind: ClipKind): KindColor = when (kind) {
         ClipKind.Video -> video
@@ -142,11 +139,11 @@ object Spacing {
 
 /** Corner radii. */
 object Radii {
-    val xs = 6.dp
-    val sm = 10.dp
-    val md = 14.dp
-    val lg = 20.dp
-    val xl = 28.dp
+    val xs = 4.dp
+    val sm = 6.dp
+    val md = 10.dp
+    val lg = 14.dp
+    val xl = 20.dp
 }
 
 /** The editor's fixed measurements. */
