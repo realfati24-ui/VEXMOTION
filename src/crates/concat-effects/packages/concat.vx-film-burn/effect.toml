@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-film-burn"
+name = "Film Burn"
+kind = "effect"
+category = "Film"
+order = 222
+description = "A hot orange burn flares from the edge, like film caught in the gate."
+
+[[param]]
+key = "amount"
+label = "Burn"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 4
+step = 0.1
+default = 0.7
+animate = true
+
+[[param]]
+key = "side"
+label = "Side"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

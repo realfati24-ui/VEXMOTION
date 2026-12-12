@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-emboss"
+name = "Emboss"
+kind = "effect"
+category = "Stylize"
+order = 29
+description = "The picture pressed into metal: light and dark edges that seem to stand off the surface."
+
+[[param]]
+key = "strength"
+label = "Depth"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "angle"
+label = "Light from"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 135
+animate = true
+
+[[param]]
+key = "colour"
+label = "Keep colour"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

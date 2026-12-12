@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-lofi-tape"
+name = "Lo-Fi Tape"
+kind = "audio"
+category = "Tone"
+order = 100
+description = "Rolled-off highs and a slow wobble, like an old cassette."
+
+[[param]]
+key = "wobble"
+label = "Wobble"
+min = 0
+max = 10
+step = 0.5
+default = 4
+
+[ffmpeg]
+chain = "highpass=f=70,lowpass=f=6500,vibrato=f=0.9:d={fixed(0.05 + wobble * 0.04, 2)},acrusher=bits=12:mix=0.25,alimiter=limit=0.95"

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-amber-terminal"
+name = "Amber Terminal"
+kind = "effect"
+category = "Retro"
+order = 83
+description = "A one-colour amber monitor with scan lines and a faint flicker."
+
+[[param]]
+key = "scan"
+label = "Scan lines"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "flicker"
+label = "Flicker"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.3

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-bounce-push"
+name = "Bounce Push"
+kind = "transition"
+category = "Slide"
+order = 110
+description = "The next shot pushes the last one out, overshoots a little and settles back."
+
+[[param]]
+key = "direction"
+label = "Direction"
+type = "enum"
+values = [0, 1, 2, 3]
+labels = ["Left", "Right", "Up", "Down"]
+default = 0
+min = 0
+max = 3
+
+[[param]]
+key = "bounce"
+label = "Bounce"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[transition]
+fallback = "cross-fade"
+entry = "effect.wgsl"

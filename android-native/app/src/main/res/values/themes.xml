@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <!-- The app's theme: midnight navy behind everything, so a frame that is not drawn
+         yet is never white. Compose paints the rest (ui/theme/Theme.kt). -->
+    <style name="Theme.Vexmotion" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vex_background</item>
+        <item name="android:colorBackground">@color/vex_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- The launch splash, on every Android version (androidx.core:core-splashscreen):
+         the mark on VEXMOTION midnight navy, then Theme.Vexmotion once the first frame is up. -->
+    <style name="Theme.Vexmotion.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/vex_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/vex_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Vexmotion</item>
+    </style>
+</resources>

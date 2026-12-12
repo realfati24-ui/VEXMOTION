@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-cinema-gate"
+name = "Cinema Gate"
+kind = "effect"
+category = "Film"
+order = 223
+description = "A tiny weave and flicker, as if the film is running through a projector."
+
+[[param]]
+key = "weave"
+label = "Weave"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "flicker"
+label = "Flicker"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 5
+step = 0.1
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

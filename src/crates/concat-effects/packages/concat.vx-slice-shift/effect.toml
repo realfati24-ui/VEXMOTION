@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-slice-shift"
+name = "Slice Shift"
+kind = "effect"
+category = "Glitch"
+order = 58
+description = "Horizontal slices of the picture jump sideways at random, as if the signal were tearing."
+
+[[param]]
+key = "slices"
+label = "Slices"
+min = 4
+max = 60
+step = 1
+default = 16
+animate = true
+
+[[param]]
+key = "amount"
+label = "Jump"
+unit = "%"
+min = 0
+max = 30
+step = 0.5
+default = 8
+animate = true
+
+[[param]]
+key = "rate"
+label = "Changes per second"
+min = 1
+max = 30
+step = 1
+default = 8
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

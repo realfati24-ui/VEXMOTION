@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-moonlit"
+name = "Moonlit"
+kind = "filter"
+category = "Cinematic"
+order = 101
+intensity = "amount"
+description = "Cool blue night with the colour drained back: a scene lit by the moon."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 80
+
+[[param]]
+key = "warmth"
+label = "Warmth"
+unit = "%"
+min = -50
+max = 50
+step = 1
+default = -20
+
+[[param]]
+key = "fade"
+label = "Fade"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

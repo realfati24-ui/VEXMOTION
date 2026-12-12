@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-mosaic-flip"
+name = "Mosaic Flip"
+kind = "transition"
+category = "Distort"
+order = 101
+description = "Square tiles flip over at random, so the next shot appears piece by piece."
+
+[[param]]
+key = "cells"
+label = "Squares across"
+min = 2
+max = 24
+step = 1
+default = 10
+
+[[param]]
+key = "spread"
+label = "Spread"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+
+[transition]
+fallback = "cross-fade"
+entry = "effect.wgsl"

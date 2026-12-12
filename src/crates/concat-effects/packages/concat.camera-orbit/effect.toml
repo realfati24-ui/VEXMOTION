@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.camera-orbit"
+name = "Camera Orbit"
+kind = "effect"
+category = "Camera 3D"
+order = 2
+description = "The camera swings slowly round the picture and back, in a loop: a sweep to each side with a little rise and fall."
+
+[[param]]
+key = "sweep"
+label = "Sweep"
+unit = "°"
+min = 1
+max = 80
+step = 1
+default = 25
+animate = true
+
+[[param]]
+key = "period"
+label = "Period"
+unit = "s"
+min = 1
+max = 20
+step = 0.5
+default = 6
+animate = true
+
+[[param]]
+key = "tilt"
+label = "Rise"
+unit = "°"
+min = 0
+max = 40
+step = 1
+default = 8
+animate = true
+
+[[param]]
+key = "persp"
+label = "Perspective"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 50
+max = 200
+step = 1
+default = 110
+animate = true
+
+[[param]]
+key = "border"
+label = "3D frame"
+unit = "%"
+min = 0
+max = 12
+step = 0.5
+default = 0
+animate = true
+
+[[param]]
+key = "finish"
+label = "Frame finish"
+type = "enum"
+values = [0, 1, 2, 3]
+labels = ["Gold", "Silver", "Black", "Crimson"]
+default = 0
+min = 0
+max = 3
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 1.0

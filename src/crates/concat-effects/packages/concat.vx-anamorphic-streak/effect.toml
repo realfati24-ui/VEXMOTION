@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-anamorphic-streak"
+name = "Anamorphic Streak"
+kind = "effect"
+category = "Light"
+order = 73
+description = "Bright spots stretch into long blue horizontal streaks, like light through a cinema lens."
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 40
+max = 100
+step = 1
+default = 75
+animate = true
+
+[[param]]
+key = "reach"
+label = "Length"
+unit = "%"
+min = 2
+max = 60
+step = 1
+default = 25
+animate = true
+
+[[param]]
+key = "power"
+label = "Strength"
+unit = "%"
+min = 0
+max = 200
+step = 1
+default = 80
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-color-pop"
+name = "Colour Pop"
+kind = "effect"
+category = "Color"
+order = 41
+description = "Everything turns grey except one colour range, which stays vivid."
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "range"
+label = "Range"
+unit = "°"
+min = 10
+max = 180
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

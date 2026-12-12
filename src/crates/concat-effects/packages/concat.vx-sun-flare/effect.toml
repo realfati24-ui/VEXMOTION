@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-sun-flare"
+name = "Sun Flare"
+kind = "effect"
+category = "Light"
+order = 227
+description = "A bright sun with streaks and lens rings drifts across the frame."
+
+[[param]]
+key = "amount"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[[param]]
+key = "px"
+label = "Position X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 75
+
+[[param]]
+key = "py"
+label = "Position Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+
+[[param]]
+key = "drift"
+label = "Drift"
+min = 0
+max = 5
+step = 0.1
+default = 0.4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

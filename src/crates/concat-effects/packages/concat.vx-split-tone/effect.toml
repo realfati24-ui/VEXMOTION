@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-split-tone"
+name = "Split Tone"
+kind = "effect"
+category = "Color"
+order = 68
+description = "One colour in the shadows and another in the highlights, the classic way to give a picture a mood."
+
+[[param]]
+key = "shadow_hue"
+label = "Shadow colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 220
+animate = true
+
+[[param]]
+key = "light_hue"
+label = "Highlight colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "balance"
+label = "Balance"
+unit = "%"
+min = -50
+max = 50
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

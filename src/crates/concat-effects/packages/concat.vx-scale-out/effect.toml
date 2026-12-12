@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-scale-out"
+name = "Scale Out"
+kind = "transition"
+category = "Zoom"
+order = 113
+description = "The shot shrinks away into the middle and the next one settles in behind it."
+
+[[param]]
+key = "spin"
+label = "Spin"
+unit = "°"
+min = 0
+max = 180
+step = 1
+default = 0
+
+[[param]]
+key = "shadow"
+label = "Shadow"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[transition]
+fallback = "cross-fade"
+entry = "effect.wgsl"

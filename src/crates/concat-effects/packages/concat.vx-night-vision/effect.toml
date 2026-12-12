@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-night-vision"
+name = "Night Vision"
+kind = "effect"
+category = "Color"
+order = 28
+description = "Green-lit and grainy, dark corners and all: the view through night-vision goggles."
+
+[[param]]
+key = "gain"
+label = "Brightness"
+unit = "%"
+min = 50
+max = 400
+step = 1
+default = 180
+animate = true
+
+[[param]]
+key = "noise"
+label = "Grain"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "vignette"
+label = "Dark corners"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

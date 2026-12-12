@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-glitch-echo"
+name = "Glitch Echo"
+kind = "effect"
+category = "Glitch"
+order = 215
+description = "Ghost copies in red and cyan trail behind the picture and jump on the beat."
+
+[[param]]
+key = "amount"
+label = "Distance"
+unit = "%"
+min = 0
+max = 20
+step = 0.2
+default = 4
+animate = true
+
+[[param]]
+key = "jump"
+label = "Jump"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 5
+step = 0.1
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

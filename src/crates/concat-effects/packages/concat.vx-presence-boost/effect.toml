@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-presence-boost"
+name = "Presence Boost"
+kind = "audio"
+category = "Tone"
+order = 102
+description = "More clarity and air in the upper middle of the sound."
+
+[[param]]
+key = "gain"
+label = "Gain"
+unit = "dB"
+min = 0
+max = 10
+step = 0.5
+default = 4
+
+[ffmpeg]
+chain = "equalizer=f=3200:t=q:w=1.1:g={fixed(gain, 2)},equalizer=f=9000:t=h:w=2000:g={fixed(gain * 0.4, 2)},alimiter=limit=0.95"

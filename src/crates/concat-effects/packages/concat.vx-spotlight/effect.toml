@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-spotlight"
+name = "Spotlight"
+kind = "effect"
+category = "Light"
+order = 35
+description = "A pool of light on the picture with the rest dimmed, to draw the eye to one place."
+
+[[param]]
+key = "x"
+label = "Across"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "y"
+label = "Down"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+animate = true
+
+[[param]]
+key = "radius"
+label = "Size"
+unit = "%"
+min = 5
+max = 100
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "dim"
+label = "Dim the rest"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"

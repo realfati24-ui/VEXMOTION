@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-negative-flash"
+name = "Negative Flash"
+kind = "effect"
+category = "Flash"
+order = 85
+description = "For a split second the picture flips to its negative, again and again."
+
+[[param]]
+key = "rate"
+label = "Flashes per second"
+min = 0.2
+max = 8
+step = 0.1
+default = 2
+animate = true
+
+[[param]]
+key = "duty"
+label = "Length of flash"
+unit = "%"
+min = 1
+max = 50
+step = 1
+default = 12
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.05

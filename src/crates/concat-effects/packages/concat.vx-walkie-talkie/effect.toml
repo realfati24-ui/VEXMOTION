@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+
+format = 2
+
+[effect]
+id = "concat.vx-walkie-talkie"
+name = "Walkie Talkie"
+kind = "audio"
+category = "Voice"
+order = 103
+description = "A thin, gritty two-way radio voice."
+
+[[param]]
+key = "grit"
+label = "Grit"
+min = 0
+max = 10
+step = 0.5
+default = 4
+
+[ffmpeg]
+chain = "highpass=f=500,lowpass=f=2600,acrusher=bits={round(10 - grit * 0.5)}:mix=0.6,equalizer=f=1400:t=q:w=1.5:g=4,alimiter=limit=0.9"
