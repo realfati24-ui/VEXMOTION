@@ -151,8 +151,16 @@ jobs:
       # newest NDK under the SDK on its own, and the build scripts of
       # whisper.cpp, Skia and Slint's backend each read it by their own
       # name from what mobile-env.sh exports.
+      # The runner image lists Microsoft's package repository, which answers 403
+      # from time to time and then fails `apt-get update` for every repository.
+      # cmake and libclang come from Ubuntu's own, so the Microsoft lists are
+      # dropped first, and the update then only needs Ubuntu's mirror.
       - name: System libraries
-        run: sudo apt-get update && sudo apt-get install -y cmake libclang-dev
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.* || true
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y cmake libclang-dev
 
       # Restored and saved as two steps rather than one, so the FFmpeg
       # build is kept the moment it finishes, whatever happens to the Rust

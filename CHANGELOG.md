@@ -54,3 +54,5 @@ All 45 shaders load through the engine's own validator (`cargo test -p concat-ef
 - Camera 3D: the yellow lines at the edge of the picture were the gold "3D frame" (Phase 3e), which was on
   by default (3D frame 4 %, finish Gold). It now defaults to 0 (off) in all five `concat.camera-*` packages;
   raise "3D frame" to bring it back, and "Frame finish" picks Gold, Silver, Black or Crimson.
+- CI: `apt-get update` no longer fails when Microsoft's package repository on the runner answers 403;
+  its list files are removed before the update (`mobile.yml`, step "System libraries").
