@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- VEXMOTION's palette for what is drawn before Compose is: the launcher icon,
-     the splash and the window behind the first frame. The same values as
-     ui/theme/Theme.kt. -->
-<resources>
-    <color name="vex_icon_background">#090909</color>
-    <color name="vex_background">#090909</color>
-</resources>
