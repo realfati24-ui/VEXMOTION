@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-posterize"
+name = "Posterize"
+kind = "effect"
+category = "Retro"
+order = 219
+description = "Flattens the colours into a few bold steps."
+
+[[param]]
+key = "levels"
+label = "Levels"
+min = 2
+max = 12
+step = 1
+default = 5
+animate = true
+
+[[param]]
+key = "edge"
+label = "Edge softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { levels = 4 }

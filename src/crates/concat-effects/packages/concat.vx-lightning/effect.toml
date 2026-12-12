@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-lightning"
+name = "Lightning"
+kind = "effect"
+category = "Flash"
+order = 241
+description = "Irregular, cold flashes of lightning flicker across the scene."
+
+[[param]]
+key = "amount"
+label = "Brightness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[[param]]
+key = "frequency"
+label = "Frequency"
+min = 0.2
+max = 3
+step = 0.1
+default = 1
+animate = true
+
+[[param]]
+key = "cool"
+label = "Cold tint"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 3.12
+params = { amount = 90 }

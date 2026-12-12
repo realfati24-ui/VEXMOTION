@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-fisheye"
+name = "Fisheye"
+kind = "effect"
+category = "Distort"
+order = 205
+description = "Bends the whole frame like a wide fisheye lens, or the other way round."
+
+[[param]]
+key = "amount"
+label = "Bend"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 45
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 80
+max = 200
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 70 }

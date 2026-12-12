@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-strobe"
+name = "Strobe"
+kind = "effect"
+category = "Flash"
+order = 240
+description = "Rapid flashes of white or colour. Flashing light can trouble some viewers, so keep the rate low."
+
+[[param]]
+key = "amount"
+label = "Brightness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[[param]]
+key = "rate"
+label = "Flashes per sec"
+min = 1
+max = 10
+step = 0.5
+default = 4
+animate = true
+
+[[param]]
+key = "duty"
+label = "Flash length"
+unit = "%"
+min = 5
+max = 50
+step = 1
+default = 20
+
+[[param]]
+key = "tint"
+label = "Tint"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.02
+params = { amount = 45 }

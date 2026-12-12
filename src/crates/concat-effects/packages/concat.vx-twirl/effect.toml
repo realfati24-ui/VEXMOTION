@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-twirl"
+name = "Twirl"
+kind = "effect"
+category = "Distort"
+order = 204
+description = "Spins the picture into a whirlpool around a point."
+
+[[param]]
+key = "amount"
+label = "Twist"
+unit = "°"
+min = -720
+max = 720
+step = 5
+default = 180
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "%"
+min = 10
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "speed"
+label = "Spin"
+min = 0
+max = 5
+step = 0.1
+default = 0
+animate = true
+
+[[param]]
+key = "cx"
+label = "Centre X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "cy"
+label = "Centre Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-light-leak"
+name = "Light Leak"
+kind = "effect"
+category = "Light"
+order = 225
+description = "Warm washes of light drift across the frame, like a leaking camera back."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 4
+step = 0.1
+default = 0.5
+animate = true
+
+[[param]]
+key = "hue"
+label = "Warmth"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 90 }

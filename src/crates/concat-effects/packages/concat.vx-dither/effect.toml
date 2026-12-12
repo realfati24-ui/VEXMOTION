@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-dither"
+name = "Dither"
+kind = "effect"
+category = "Retro"
+order = 218
+description = "Limits the colours and breaks the steps up with a fine dither pattern."
+
+[[param]]
+key = "levels"
+label = "Levels"
+min = 2
+max = 16
+step = 1
+default = 4
+animate = true
+
+[[param]]
+key = "spread"
+label = "Spread"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[[param]]
+key = "size"
+label = "Grain"
+unit = "px"
+min = 1
+max = 6
+step = 1
+default = 2
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

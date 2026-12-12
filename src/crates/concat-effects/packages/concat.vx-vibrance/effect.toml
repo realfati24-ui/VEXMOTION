@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-vibrance"
+name = "Vibrance"
+kind = "effect"
+category = "Color"
+order = 230
+description = "Boosts the dull colours first and leaves strong ones alone."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "contrast"
+label = "Contrast"
+unit = "%"
+min = -50
+max = 50
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 100 }

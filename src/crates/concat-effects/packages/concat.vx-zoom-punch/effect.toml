@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-zoom-punch"
+name = "Zoom Punch"
+kind = "effect"
+category = "Shake"
+order = 238
+description = "A quick punch-in on every beat that settles back out."
+
+[[param]]
+key = "amount"
+label = "Punch"
+unit = "%"
+min = 0
+max = 50
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "bpm"
+label = "Beats per min"
+min = 30
+max = 240
+step = 1
+default = 120
+
+[[param]]
+key = "decay"
+label = "Settle"
+min = 1
+max = 20
+step = 0.5
+default = 8
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.05
+params = { amount = 20 }

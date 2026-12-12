@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-vhs-tracking"
+name = "VHS Tracking"
+kind = "effect"
+category = "Glitch"
+order = 212
+description = "Wobbling bands, colour bleed and a rolling tracking bar, like a worn tape."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "bands"
+label = "Bands"
+min = 4
+max = 60
+step = 1
+default = 24
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 5
+step = 0.1
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 75 }
