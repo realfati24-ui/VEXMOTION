@@ -481,6 +481,16 @@ def g_sweet(g,v):
 
 # ---------------- mapping
 RULES=[
+ # Aurora batch (make_aurora_effects.py): anchored so no older rule takes them first.
+ (r'^vx-zoom-blur$',g_zoomblur),(r'^vx-direction-blur$',g_motion),(r'^vx-dream-haze$',g_dream),(r'^vx-pinch$',g_squeeze),(r'^vx-twirl$',g_swirl),
+ (r'^vx-fisheye$',g_lens),(r'^vx-pond-ripple$',g_ripple),(r'^vx-melt$',g_drop),(r'^vx-liquid-swirl$',g_curl),(r'^vx-kaleidoscope$',g_kaleido),
+ (r'^vx-mirror-horizon$',g_reflect),(r'^vx-split-slide$',g_split2),(r'^vx-vhs-tracking$',g_vhs),(r'^vx-scanline-tear$',g_scan),(r'^vx-digital-noise$',g_noise),
+ (r'^vx-glitch-echo$',g_ghost),(r'^vx-halftone$',g_halftone),(r'^vx-pixelate$',g_pixels),(r'^vx-dither$',g_dots),(r'^vx-posterize$',g_poster),
+ (r'^vx-film-grain$',g_fuzz),(r'^vx-dust-scratches$',g_dust),(r'^vx-film-burn$',g_burn),(r'^vx-cinema-gate$',g_film),(r'^vx-soft-glow$',g_halation),
+ (r'^vx-light-leak$',g_leak),(r'^vx-neon-edge$',g_neon),(r'^vx-sun-flare$',g_flare),(r'^vx-sparkle-stars$',g_star),(r'^vx-prism-split$',g_prism),
+ (r'^vx-vibrance$',g_vibrance),(r'^vx-rainbow-sweep$',g_gradient),(r'^vx-aurora-tint$',g_vapor),(r'^vx-oil-paint$',g_cartoon),(r'^vx-pencil-sketch$',g_hatch),
+ (r'^vx-pop-art$',g_pop),(r'^vx-tile-mosaic$',g_tiles),(r'^vx-earthquake$',g_shake),(r'^vx-zoom-punch$',g_magnify),(r'^vx-roll-wobble$',g_pend),
+ (r'^vx-strobe$',g_strobe),(r'^vx-lightning$',g_bolt),(r'^vx-heartbeat$',g_pulse),(r'^vx-float-bob$',g_jelly),(r'^vx-slide-loop$',g_arrows),
  (r'denoise',g_denoise),(r'enhance-voice',g_enhance),(r'loudness',g_loud),(r'de-hum',g_pulse),(r'noise-gate',g_scan),(r'punch-compressor',g_squeeze),(r'wide-stereo',g_split2),
  (r'cathedral',g_cathedral),(r'echo$',g_echo),(r'hall',g_arch),(r'plate',g_plate),(r'^room|small-room',g_room),(r'stadium',g_stadium),(r'^underwater$|underwater-voice',g_underwater),(r'canyon',g_mountain),(r'dreamy-space',g_bokeh),
  (r'^bass',g_bass),(r'^bright$',g_bright),(r'distorted',g_dist),(r'lofi|lofi-tape',g_lofi),(r'radio',g_radio),(r'telephone',g_telephone),(r'treble',g_treble),(r'vinyl',g_vinyl),(r'bit-crusher',g_stairs),(r'flanger',g_wave),(r'presence',g_sliders),
@@ -549,9 +559,9 @@ def render(pid,kind,cat):
     g2=G(); badge(g2,kind)
     si=ImageChops.lighter(g.si,g2.si); re_=ImageChops.lighter(g.re,g2.re)
     # tile
-    tile=Image.fromarray(vgrad((30,30,36),(10,10,13)).astype(np.uint8),'RGB').convert('RGBA')
+    tile=Image.fromarray(vgrad((31,31,36),(10,10,12)).astype(np.uint8),'RGB').convert('RGBA')
     yy,xx=np.mgrid[0:S,0:S]/(S-1); glow=np.exp(-(((xx-.5)**2)+((yy-.75)**2))/0.06)
-    arr=np.asarray(tile).astype(np.float32); arr[...,0]+=glow*70; arr[...,1]+=glow*6; arr[...,2]+=glow*14; tile=Image.fromarray(np.clip(arr,0,255).astype(np.uint8),'RGBA')
+    arr=np.asarray(tile).astype(np.float32); arr[...,0]+=glow*74; arr[...,1]+=glow*6; arr[...,2]+=glow*14; tile=Image.fromarray(np.clip(arr,0,255).astype(np.uint8),'RGBA')
     # shadow
     sh=ImageChops.lighter(si,re_).filter(ImageFilter.GaussianBlur(S*0.012)); sh=ImageChops.offset(sh,int(S*0.012),int(S*0.02))
     shadow=Image.new('RGBA',(S,S),(0,0,0,255)); shadow.putalpha(sh.point(lambda p:int(p*0.6))); tile.alpha_composite(shadow)
@@ -561,7 +571,7 @@ def render(pid,kind,cat):
         col=np.where(a<0.45,top+(mid-top)*(a/0.45),mid+(bot-mid)*((a-0.45)/0.55)); col=np.repeat(col,S,axis=1)
         im=Image.fromarray(col.astype(np.uint8),'RGB').convert('RGBA'); im.putalpha(mask); return im
     tile.alpha_composite(fill(si,(250,251,255),(196,200,210),(110,114,126)))
-    tile.alpha_composite(fill(re_,(255,92,110),(220,24,48),(120,6,24)))
+    tile.alpha_composite(fill(re_,(255,70,86),(229,30,43),(120,6,24)))
     # top-edge highlight
     for m in (si,re_):
         hi=ImageChops.subtract(m,ImageChops.offset(m,0,int(S*0.012))); hl=Image.new('RGBA',(S,S),(255,255,255,255)); hl.putalpha(hi.point(lambda p:int(p*0.55))); tile.alpha_composite(hl)

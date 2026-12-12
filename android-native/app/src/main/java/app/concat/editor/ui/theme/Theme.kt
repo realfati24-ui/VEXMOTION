@@ -25,46 +25,46 @@ import app.concat.editor.R
 import app.concat.editor.api.ClipKind
 
 /*
- * VEXMOTION's identity on the phone: black, charcoal and crimson, drawn from
- * the brand palette. The tokens keep the names Concat's screens already read
- * (ConcatColors, ConcatTheme) so the 10,000 lines that use them follow the new
- * look without being rewritten; only the values changed. Crimson is the one
- * accent: primary actions, the selection and the playhead. No pink, no purple.
+ * VEXMOTION "Black & Red": the palette of the v2.5 design reference. Deep
+ * Black (#0A0A0C) behind everything, Obsidian (#141416) panels, Dark
+ * Charcoal (#1F1F24) raised surfaces, Vex Red (#E51E2B) for primary
+ * actions and Neon Crimson (#FF2B3C) for the accent: selection, the
+ * playhead, the slider fill. The tokens keep the names Concat's screens
+ * already read (ConcatColors, ConcatTheme) so every screen follows without
+ * being rewritten. Red is the one accent; no pink, no purple.
  */
 
 /** Surfaces, text, accent and status. */
 object ConcatColors {
-    // Surfaces, darkest to lightest: Background, Main, Secondary, Elevated.
-    val page = Color(0xFF090909)
-    val launchPanel = Color(0xFF121212)
-    val launchRaised = Color(0xFF1B1B1B)
-    val launchField = Color(0xFF242424)
-    val fieldActive = Color(0xFF2E2E2E)
-    val panel = Color(0xFF121212)
-    val raised = Color(0xFF1B1B1B)
-    val well = Color(0xFF0F0F0F)
-    /** Hairlines: the brand border, #303030. */
-    val line = Color(0xFF303030)
-    val lineStrong = Color(0xFF454545)
+    // Surfaces, darkest to lightest: Deep Black, Obsidian, Dark Charcoal, field.
+    val page = Color(0xFF0A0A0C)
+    val launchPanel = Color(0xFF141416)
+    val launchRaised = Color(0xFF1F1F24)
+    val launchField = Color(0xFF26262C)
+    val fieldActive = Color(0xFF303036)
+    val panel = Color(0xFF141416)
+    val raised = Color(0xFF1F1F24)
+    val well = Color(0xFF0F0F11)
+    /** Hairlines. */
+    val line = Color(0xFF2A2A30)
+    val lineStrong = Color(0xFF3C3C44)
 
-    val fg = Color(0xFFF5F5F5)
-    val fgMuted = Color(0xFFA0A0A0)
-    /** Hints and captions; #7C7C7C keeps 4.5:1 on the page colour. */
-    val fgDim = Color(0xFF7C7C7C)
+    val fg = Color(0xFFF5F5F7)
+    val fgMuted = Color(0xFFA1A1AA)
+    /** Hints and captions; keeps 4.5:1 on the page colour. */
+    val fgDim = Color(0xFF7E7E88)
     val fgHot = Color(0xFFFFFFFF)
 
-    /** Accent Red: icons, text, selection, the playhead. */
-    val accent = Color(0xFFFF3048)
-    val accentHover = Color(0xFFFF5468)
-    /** Compatibility token for UI components that use the secondary accent. */
-    val accent2 = accentHover
-    val accentSoft = Color(0x33FF3048)
+    /** Neon Crimson: icons, text, selection, the playhead. */
+    val accent = Color(0xFFFF2B3C)
+    val accentHover = Color(0xFFFF5563)
+    val accentSoft = Color(0x33FF2B3C)
     /** Ink on an accent fill. */
     val onAccent = Color(0xFFFFFFFF)
-    /** Primary Red: the fill of a primary button, with [onPrimary] on it (4.9:1). */
-    val primary = Color(0xFFD91F36)
-    val primaryPressed = Color(0xFFB4172B)
-    val onPrimary = Color(0xFFF5F5F5)
+    /** Vex Red: the fill of a primary button, with [onPrimary] on it. */
+    val primary = Color(0xFFE51E2B)
+    val primaryPressed = Color(0xFFB8151F)
+    val onPrimary = Color(0xFFFFFFFF)
 
     val green = Color(0xFF30D158)
     val warn = Color(0xFFFFB340)
@@ -83,7 +83,7 @@ object KindColors {
     val video = KindColor(Color(0xFF5B6B7B), Color(0xFF1A2128))
     val audio = KindColor(Color(0xFF2FB8A6), Color(0xFF0F2B27))
     val image = KindColor(Color(0xFFB08A5C), Color(0xFF2B2216))
-    val text = KindColor(Color(0xFFD91F36), Color(0xFF3A0E15))
+    val text = KindColor(Color(0xFFE51E2B), Color(0xFF3A0E15))
     val filter = KindColor(Color(0xFFE0A030), Color(0xFF33260C))
     val effect = KindColor(Color(0xFFE8743B), Color(0xFF3A1D0E))
     val adjustment = KindColor(Color(0xFF4F8FD8), Color(0xFF14233A))
@@ -142,10 +142,10 @@ object Spacing {
 /** Corner radii. */
 object Radii {
     val xs = 4.dp
-    val sm = 6.dp
-    val md = 10.dp
-    val lg = 14.dp
-    val xl = 20.dp
+    val sm = 8.dp
+    val md = 12.dp
+    val lg = 16.dp
+    val xl = 22.dp
 }
 
 /** The editor's fixed measurements. */

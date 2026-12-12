@@ -7,7 +7,9 @@ import android.app.Application
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
+import android.os.StatFs
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -77,7 +80,6 @@ import app.concat.editor.ui.theme.ConcatColors
 import app.concat.editor.ui.theme.ConcatType
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
-import app.concat.editor.ui.theme.frame3d
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -98,6 +100,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import app.concat.editor.api.TemplateCard
 
 /** One project's card: its recents entry, its frame and its length when the editor left them. */
@@ -108,6 +111,9 @@ data class ProjectsUi(
     val loading: Boolean = true,
     val message: String? = null,
     val fake: Boolean = false,
+    /** What the projects take on disk, and the size of the storage they live on. */
+    val usedBytes: Long = 0,
+    val totalBytes: Long = 0,
 )
 
 private const val THUMBNAIL = ".concat-thumb.png"
@@ -125,7 +131,18 @@ class ProjectsViewModel(application: Application) : AndroidViewModel(application
                 val cards = withContext(Dispatchers.IO) {
                     list.filter { File(it.path).isDirectory }.map { info -> card(info) }
                 }
-                _ui.update { it.copy(projects = cards, loading = false, fake = app.api.engine.isFake) }
+                val (used, total) = withContext(Dispatchers.IO) {
+                    val used = list.filter { File(it.path).isDirectory }.sumOf { project ->
+                        File(project.path).walkTopDown().filter { f -> f.isFile }.sumOf { f -> f.length() }
+                    }
+                    val total = try {
+                        StatFs(app.projectsDir.absolutePath).totalBytes
+                    } catch (_: Exception) {
+                        0L
+                    }
+                    used to total
+                }
+                _ui.update { it.copy(projects = cards, loading = false, fake = app.api.engine.isFake, usedBytes = used, totalBytes = total) }
             } catch (error: Exception) {
                 _ui.update { it.copy(loading = false, message = error.message) }
             }
@@ -284,7 +301,6 @@ fun ProjectsScreen(
         if (sortByName) ui.projects.sortedBy { it.info.name.lowercase() } else ui.projects.sortedByDescending { it.info.openedAt }
     }
     val shown = sorted.filter { query.isBlank() || it.info.name.contains(query.trim(), ignoreCase = true) }
-    val latest = ui.projects.maxByOrNull { it.info.openedAt }
 
     val tool = creating
     if (tool != null) {
@@ -311,8 +327,7 @@ fun ProjectsScreen(
                             Spacer(Modifier.width(Spacing.sm))
                             Row(Modifier.weight(1f)) {
                                 val wordmark = ConcatType.display.copy(fontSize = 22.sp, letterSpacing = 0.6.sp)
-                                Text("VEX", style = wordmark, color = ConcatColors.primary)
-                                Text("MOTION", style = wordmark, color = ConcatColors.fg)
+                                Text("VEXMOTION", style = wordmark, color = ConcatColors.fg)
                             }
                             IconAction(if (searching) ConcatIcons.Close else ConcatIcons.Search, stringResource(if (searching) R.string.phoneProjects_stopSearching else R.string.phoneCommon_search), {
                                 searching = !searching
@@ -328,22 +343,12 @@ fun ProjectsScreen(
                 if (searching) {
                     item(span = { GridItemSpan(maxLineSpan) }) { SearchField(query) { query = it } }
                 }
+                item(span = { GridItemSpan(maxLineSpan) }) { StorageCard(ui.projects.size, ui.usedBytes, ui.totalBytes) }
                 item(span = { GridItemSpan(maxLineSpan) }) { CreateButton { creating = "" } }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         QuickAction(ConcatIcons.Rows, stringResource(R.string.mediaPane_autoCaptions), Modifier.weight(1f)) { creating = "captions" }
                         QuickAction(ConcatIcons.Waveform, stringResource(R.string.speech_textToSpeech), Modifier.weight(1f)) { creating = "speech" }
-                    }
-                }
-
-                if (!showAll && query.isBlank()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader(stringResource(R.string.vexHome_continueEditing)) }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        if (latest != null) {
-                            ContinueCard(latest) { onOpen(latest.info.path, null) }
-                        } else if (!ui.loading) {
-                            Text(stringResource(R.string.vexHome_continueNone), style = ConcatType.body, color = ConcatColors.fgMuted)
-                        }
                     }
                 }
 
@@ -373,33 +378,15 @@ fun ProjectsScreen(
                         )
                     }
                 }
-                if (showAll) {
-                    items(shown, key = { it.info.path }) { card ->
-                        ProjectTile(
-                            card,
-                            onOpen = { onOpen(card.info.path, null) },
-                            onRename = { renaming = card.info },
-                            onDuplicate = { model.duplicate(card.info) },
-                            onSaveTemplate = { model.saveTemplate(card.info) },
-                            onDelete = { deleting = card.info },
-                        )
-                    }
-                } else if (shown.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                            listItems(shown.take(8), key = { it.info.path }) { card ->
-                                ProjectTile(
-                                    card,
-                                    onOpen = { onOpen(card.info.path, null) },
-                                    onRename = { renaming = card.info },
-                                    onDuplicate = { model.duplicate(card.info) },
-                                    onSaveTemplate = { model.saveTemplate(card.info) },
-                                    onDelete = { deleting = card.info },
-                                    modifier = Modifier.width(148.dp),
-                                )
-                            }
-                        }
-                    }
+                items(if (showAll) shown else shown.take(6), key = { it.info.path }) { card ->
+                    ProjectTile(
+                        card,
+                        onOpen = { onOpen(card.info.path, null) },
+                        onRename = { renaming = card.info },
+                        onDuplicate = { model.duplicate(card.info) },
+                        onSaveTemplate = { model.saveTemplate(card.info) },
+                        onDelete = { deleting = card.info },
+                    )
                 }
 
                 if (!showAll && query.isBlank()) {
@@ -481,56 +468,47 @@ private fun SectionHeader(title: String, action: String? = null, onAction: () ->
     }
 }
 
-/** The one primary action on Home, in Primary Red. */
+/** Local Projects (12) and what they take of the phone's storage, with a red bar. */
 @Composable
-private fun CreateButton(onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.primary)
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ConcatIcon(ConcatIcons.Plus, tint = ConcatColors.onPrimary, size = 24.dp)
-        Spacer(Modifier.width(Spacing.sm))
-        Text(stringResource(R.string.vexHome_createProject), style = ConcatType.title, color = ConcatColors.onPrimary)
-    }
-}
-
-/** The project last opened, with a play button that opens it again. */
-@Composable
-private fun ContinueCard(card: ProjectCard, onClick: () -> Unit) {
-    val project = card.info
-    val shape = RoundedCornerShape(Radii.lg)
-    Row(
+private fun StorageCard(count: Int, usedBytes: Long, totalBytes: Long) {
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(Radii.md)
+    val share = if (totalBytes > 0) (usedBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else 0f
+    Column(
         Modifier.fillMaxWidth().clip(shape).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, shape)
-            .frame3d(arm = 12.dp, thickness = 3.dp, inset = 4.dp)
-            .clickable(onClickLabel = stringResource(R.string.vexHome_continueEditing), onClick = onClick).padding(Spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = Spacing.md, vertical = Spacing.md),
     ) {
-        Box(Modifier.size(64.dp).clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchRaised), contentAlignment = Alignment.Center) {
-            if (card.thumbnail != null) {
-                Image(card.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                ConcatIcon(ConcatIcons.Film, tint = ConcatColors.fgDim, size = 24.dp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.vexHome_localProjects, count), style = ConcatType.label, color = ConcatColors.fg, modifier = Modifier.weight(1f))
+            if (totalBytes > 0) {
+                Text(
+                    "${Formatter.formatShortFileSize(context, usedBytes)} / ${Formatter.formatShortFileSize(context, totalBytes)}",
+                    style = ConcatType.caption,
+                    color = ConcatColors.fgMuted,
+                )
             }
         }
-        Spacer(Modifier.width(Spacing.md))
-        Column(Modifier.weight(1f)) {
-            Text(project.name, style = ConcatType.heading, color = ConcatColors.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(projectMeta(project), style = ConcatType.caption, color = ConcatColors.fgMuted, maxLines = 1)
-            Text(openedLabel(project.openedAt), style = ConcatType.caption, color = ConcatColors.fgDim, maxLines = 1)
-        }
-        Box(Modifier.size(40.dp).clip(CircleShape).background(ConcatColors.primary), contentAlignment = Alignment.Center) {
-            ConcatIcon(ConcatIcons.Play, tint = ConcatColors.onPrimary, size = 20.dp)
+        Spacer(Modifier.height(Spacing.sm))
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(ConcatColors.launchField)) {
+            Box(Modifier.fillMaxWidth(share.coerceAtLeast(0.02f)).fillMaxHeight().clip(CircleShape).background(ConcatColors.primary))
         }
     }
 }
 
-/** `1080x1920 · 30 fps`: the frame and rate the project was made with. */
-private fun projectMeta(project: ProjectInfo): String {
-    val fps = if (project.rateDen > 0) project.rateNum.toDouble() / project.rateDen else 0.0
-    val rate = if (fps % 1.0 == 0.0) fps.toInt().toString() else "%.2f".format(fps)
-    return "${project.width}x${project.height} · $rate fps"
+/** The one primary action on Home: a tall Vex Red card with a plus, as in the design reference. */
+@Composable
+private fun CreateButton(onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.primary)
+            .clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        ConcatIcon(ConcatIcons.Plus, tint = ConcatColors.onPrimary, size = 32.dp)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(stringResource(R.string.vexHome_newProject), style = ConcatType.title, color = ConcatColors.onPrimary)
+        Text(stringResource(R.string.vexHome_newProjectHint), style = ConcatType.caption, color = ConcatColors.onPrimary.copy(alpha = 0.78f))
+    }
 }
 
 @Composable
@@ -630,7 +608,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
             onLongClickLabel = stringResource(R.string.trackHeader_more),
         ),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg)).frame3d(arm = 11.dp, thickness = 3.dp, inset = 4.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg))) {
             if (card.thumbnail != null) {
                 Image(card.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
@@ -639,22 +617,6 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                     contentAlignment = Alignment.Center,
                 ) { ConcatIcon(ConcatIcons.Film, tint = Color.White.copy(alpha = 0.5f), size = 24.dp) }
             }
-            card.duration?.let {
-                Text(
-                    secondsLabel(it),
-                    style = ConcatType.badge.copy(fontFeatureSettings = "tnum"),
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.sm)
-                        .clip(RoundedCornerShape(Radii.xs)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 5.dp, vertical = 2.dp),
-                )
-            }
-            Text(
-                "${project.width}x${project.height}",
-                style = ConcatType.badge,
-                color = Color.White.copy(alpha = 0.85f),
-                modifier = Modifier.align(Alignment.TopStart).padding(Spacing.sm)
-                    .clip(RoundedCornerShape(Radii.xs)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 2.dp),
-            )
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconAction(ConcatIcons.More, stringResource(R.string.trackHeader_more), { menu = true }, tint = Color.White, size = 20.dp, box = 36.dp)
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = ConcatColors.launchRaised) {
@@ -680,7 +642,12 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
         Spacer(Modifier.height(6.dp))
         Text(project.name, style = ConcatType.label.copy(fontSize = ConcatType.body.fontSize), color = ConcatColors.fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 2.dp))
-        Text(openedLabel(project.openedAt), style = ConcatType.caption, color = ConcatColors.fgDim, modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp))
+        Text(
+            card.duration?.let { "\u2022 ${secondsLabel(it)}" } ?: openedLabel(project.openedAt),
+            style = ConcatType.caption.copy(fontFeatureSettings = "tnum"),
+            color = ConcatColors.fgDim,
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp),
+        )
     }
 }
 

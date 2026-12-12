@@ -81,25 +81,7 @@ step = 1
 default = 0
 animate = true
 
-[[param]]
-key = "border"
-label = "3D frame"
-unit = "%"
-min = 0
-max = 12
-step = 0.5
-default = 4
-animate = true
 
-[[param]]
-key = "finish"
-label = "Frame finish"
-type = "enum"
-values = [0, 1, 2, 3]
-labels = ["Gold", "Silver", "Black", "Crimson"]
-default = 0
-min = 0
-max = 3
 
 [wgsl]
 entry = "effect.wgsl"

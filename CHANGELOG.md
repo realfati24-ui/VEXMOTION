@@ -50,6 +50,15 @@ All 45 shaders load through the engine's own validator (`cargo test -p concat-ef
   pinned colour probes have to be recorded on a real GPU. Remove `awaiting_pinned_output` in
   `src/crates/concat-effects/src/lib.rs` when they are.
 
+### Name
+
+- The product name shown to people is **VEXMOTION** everywhere: 970 lines across the 27 language files, and the
+  engine's own messages (project refused, log header, GPU notes, import notes). The credit "Based on Concat by
+  Jareer Abdullah" stays, as does every copyright line: the licence (AGPL-3.0-or-later) requires them.
+- Left as they are on purpose, because people never see them and renaming them would break saved projects or
+  the build: effect and package ids (`concat.*`), crate and Kotlin package names, hidden file names
+  (`.concat-thumb.png`), log tags, and the translation keys.
+
 ### Fixed (0.3.0)
 
 - Camera 3D, Orbit, Push In, Entrance and Handheld: the gold "3D frame" at the picture's edge (the yellow

@@ -176,7 +176,11 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
     val applied = clip?.let { c -> (c.videoEffects + c.filters).map { it.id }.toSet() }.orEmpty()
     val recent = if (query.isBlank() && category == null) state.recent.mapNotNull { id -> offered.firstOrNull { it.id == id } } else emptyList()
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = ConcatColors.launchPanel,
+    ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SheetTitle(stringResource(shelf.title))
             TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
@@ -200,8 +204,8 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
                 }
                 if (shelf != Shelf.Transitions && clip == null) SectionLabel(stringResource(R.string.phoneCatalogue_selectToApply))
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(92.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
+                    columns = GridCells.Adaptive(84.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -251,26 +255,25 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, on
         Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // A dark tile; the crimson one marks what the clip already has.
+        // A picture tile, as in Alight Motion: the effect drawn over a sample photo. A red outline and tick mark what the clip already has.
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f).clip(shape)
-                .background(if (applied) ConcatColors.accentSoft else if (enabled) ConcatColors.raised else ConcatColors.well)
-                .border(1.dp, if (applied) ConcatColors.accent else ConcatColors.line, shape),
+                .background(if (enabled) ConcatColors.raised else ConcatColors.well)
+                .border(if (applied) 2.dp else 1.dp, if (applied) ConcatColors.accent else ConcatColors.line, shape),
             contentAlignment = Alignment.Center,
         ) {
             val context = LocalContext.current
             val own = remember(pkg.id) { packageIconRes(context, pkg.id) }
             val art = remember(pkg.category) { categoryArt(context, pkg.category) }
             if (own != 0) {
-                // The package's own icon, drawn for it alone.
+                // The package's own picture: the effect drawn over the sample photo (a glyph for a sound).
                 Image(
                     painterResource(own),
                     contentDescription = null,
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     alpha = if (enabled) 1f else 0.4f,
                     modifier = Modifier.fillMaxSize(),
                 )
-                if (applied) Box(Modifier.fillMaxSize().background(ConcatColors.accentSoft))
             } else if (art != 0) {
                 // The category's picture, cropped differently for each package so a shelf is not a wall of one image.
                 val seed = pkg.id.hashCode()
@@ -297,7 +300,9 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, applied: Boolean, on
                 )
             }
             if (applied) {
-                Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(ConcatColors.accent))
+                Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(18.dp).clip(CircleShape).background(ConcatColors.accent), contentAlignment = Alignment.Center) {
+                    Text("\u2713", color = ConcatColors.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
         Spacer(Modifier.height(4.dp))

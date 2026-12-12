@@ -239,3 +239,43 @@ FFmpeg at export. Try each audio effect once on a clip and export. Unbuilt and u
 `ui/editor/PackageArt.kt` holds the lookup (`packageIconRes`, `rememberPackageIcon`). The icon now also shows on each
 applied-effect card in the catalogue sheet (next to the name and switch) and in the quick strip of the effects panel
 (behind the "applied" check mark). Unbuilt, untested here.
+
+## Phase 4 - Black & Red look from the design reference, 45 more effects, release workflow (2026-12-12)
+
+**Look.** A first pass of this phase used a navy-and-mint palette ("Aurora"); it was replaced when the v2.5
+design reference ("Black & Red Edition", five screens) arrived. `ui/theme/Theme.kt` carries the reference palette
+(Deep Black #0A0A0C, Obsidian #141416, Dark Charcoal #1F1F24, Vex Red #E51E2B, Neon Crimson #FF2B3C); token names
+are unchanged, so every screen follows. The gradient-rim modifier of the Aurora pass is gone again.
+`ProjectsScreen.kt` follows the reference Home: `StorageCard` (project count, disk used by the projects over the
+storage size from `StatFs`, red bar), a 112 dp red `CreateButton`, and recents as a two-column grid with a landscape
+thumbnail, the name, and "• duration". `Sheets.kt` (export) uses `ChoiceChip`s, rounded red buttons and a
+`CircularProgressIndicator` ring with the percentage. New strings: `vexHome.localProjects`, `vexHome.newProject`,
+`vexHome.newProjectHint` (en, id; other languages fall back to English).
+**Effect pictures and the effects sheet:** see `CHANGELOG.md`. Every picture package has a rendered preview
+(`pkg_<id>.webp`, 240 px) instead of a glyph, drawn by the compositor on Mesa's software Vulkan; `Catalogue.kt`'s
+`PackageTile` crops them to fill the tile. Camera 3D lost its frame (shader and knobs).
+**Not matched to the reference:** the editor, motion/keyframes and colour-grading screens only follow the new
+palette and radii; their layouts were not redrawn. The reference's colour wheels and curves, the Cloud tab, the
+avatar and bell on Home, and the Quick Share icon row have no counterpart in the app (no colour-wheel grading UI,
+no cloud, no account), so they were not invented. The Home bottom bar stays Home / Templates / Settings.
+The V logo is the uploaded one and is unchanged.
+
+**Effects.** 45 new `concat.vx-*` packages (list in `CHANGELOG.md`), written by `scripts/make_aurora_effects.py`
+(re-run it to regenerate the folders). They were put through the engine's loader (`cargo test -p concat-effects
+--locked`, 78 of 78) and through real GPU pipelines on lavapipe (build and draw at defaults, plus the preview
+renderer), and the previews were looked at. `lib.rs` has `awaiting_pinned_output`, which exempts `concat.vx-*` and
+`concat.camera-*` from the two tests that demand *pinned* GPU probes: recording them needs a GPU run whose numbers
+somebody has checked, which is not what a software adapter gives.
+
+**Release.** `.github/workflows/release.yml`: a tag `v<version>` (or a manual run with the tag) builds through
+`mobile.yml` with `sign: true`, checks the tag against `src/Cargo.toml`, and creates the GitHub Release with the APK,
+`SHA256SUMS.txt` and the matching section of `CHANGELOG.md`. Set the repository secrets `ANDROID_KEYSTORE` (base64),
+`ANDROID_KEYSTORE_PASSWORD` and optionally `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` first, or the APK keeps the
+key made for the run and will not update over an installed signed build. Version is 0.3.0 in `src/Cargo.toml` and
+`Cargo.lock`. This also supersedes the Phase 1 note that `release.yml` looked for `Concat-*` artifacts: that file
+no longer exists, and the new one reads `VEXMOTION-android-arm64`.
+
+**Not run:** no Gradle, Android SDK or device here. The Kotlin changes (theme, `ProjectsScreen.kt`, `Sheets.kt`) are
+unbuilt, so a compile error is possible; the build log will show it. Things to check on a device: the storage bar
+(it reads `StatFs` on the projects folder), the thumbnail ratio of the recent grid, and the export ring while a
+real export runs.

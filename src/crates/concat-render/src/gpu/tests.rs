@@ -3169,3 +3169,105 @@ fn windows_rungs_ask_dx12_alone() {
         ]
     );
 }
+
+
+/// Draws a preview of every picture package - the card still through it, at
+/// its `[card]` settings and moment, as concat-host's cards do - for the
+/// phone app's effect shelves, without FFmpeg. `CONCAT_PREVIEW_STILL` is the
+/// still as raw square RGBA, `CONCAT_PREVIEW_OUT` the folder the previews
+/// are written to, one `<id>.rgba` each; ones already there are kept, so a
+/// slow adapter can be run again until it is done.
+#[test]
+#[ignore = "writes effect previews; needs CONCAT_PREVIEW_STILL and CONCAT_PREVIEW_OUT"]
+fn draw_effect_previews() {
+    let Some(mut gpu) = gpu() else { return };
+    let raw = std::fs::read(std::env::var("CONCAT_PREVIEW_STILL").expect("CONCAT_PREVIEW_STILL"))
+        .expect("the still");
+    let out_dir = std::path::PathBuf::from(std::env::var("CONCAT_PREVIEW_OUT").expect("CONCAT_PREVIEW_OUT"));
+    std::fs::create_dir_all(&out_dir).expect("the folder");
+    let side = ((raw.len() / 4) as f64).sqrt() as u32;
+    let mut still = Frame::transparent(side, side);
+    for y in 0..side {
+        for x in 0..side {
+            let i = ((y * side + x) * 4) as usize;
+            still.set_pixel(x, y, [raw[i], raw[i + 1], raw[i + 2], raw[i + 3]]);
+        }
+    }
+    let mut turned = still.clone();
+    for y in 0..side {
+        for x in 0..side {
+            let [r, g, b, a] = still.pixel(side - 1 - x, y).unwrap_or([0, 0, 0, 255]);
+            let [r, g, b] = [r, g, b].map(|c| f32::from(c) / 255.0);
+            let luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            let [r, g, b] = [2.0 * luma - r, 2.0 * luma - g, 2.0 * luma - b]
+                .map(|c| (c.clamp(0.0, 1.0) * 255.0).round() as u8);
+            turned.set_pixel(x, y, [r, g, b, a]);
+        }
+    }
+    let mut checker = Frame::transparent(side, side);
+    let square = (side / 20).max(1);
+    for y in 0..side {
+        for x in 0..side {
+            let level = if ((x / square) + (y / square)) % 2 == 0 { 0x5a } else { 0x44 };
+            checker.set_pixel(x, y, [level, level, level, 255]);
+        }
+    }
+    let (still, checker) = (Arc::new(still), Arc::new(checker));
+    let catalogue = concat_effects::Catalogue::builtin();
+    let (mut drawn, mut failed) = (0, Vec::new());
+    for package in catalogue.packages() {
+        if !package.kind().is_visual() || package.category().eq_ignore_ascii_case("Text") {
+            continue;
+        }
+        let path = out_dir.join(format!("{}.rgba", package.id()));
+        if path.exists() {
+            continue;
+        }
+        let settings = package.manifest.card.clone().unwrap_or_default();
+        let mut set = package.params_at(concat_effects::At::Default);
+        set.extend(settings.params.clone());
+        let moment = settings.moment.unwrap_or(0.9);
+        let frame = if package.transition().is_some() {
+            let Some(cut) = catalogue.transition_pass(package.id(), &settings.params, settings.progress.unwrap_or(0.4)) else {
+                failed.push(package.id().to_owned());
+                continue;
+            };
+            match gpu.combine(side, side, moment as f32, &still, &turned, &cut) {
+                Some(frame) => frame,
+                None => {
+                    failed.push(package.id().to_owned());
+                    continue;
+                }
+            }
+        } else {
+            let Some(pass) = package.pass(&set, None) else {
+                failed.push(package.id().to_owned());
+                continue;
+            };
+            let subject = match settings.screen_rgb() {
+                Some([r, g, b]) => {
+                    let mut screened = (*still).clone();
+                    let (left, right) = (side * 30 / 100, side * 92 / 100);
+                    for y in 0..side {
+                        for x in (0..left).chain(right..side) {
+                            screened.set_pixel(x, y, [r, g, b, 255]);
+                        }
+                    }
+                    Arc::new(screened)
+                }
+                None => Arc::clone(&still),
+            };
+            let ground = PlannedLayer::picture(detached_clip(), Arc::clone(&checker));
+            let mut picture = PlannedLayer::picture(detached_clip(), subject);
+            picture.track = 1;
+            picture.effects = vec![pass];
+            let mut p = plan(side, side, vec![ground, picture]);
+            p.time = concat_core::time::Rational::approximate(moment).expect("a time");
+            gpu.render(&p)
+        };
+        std::fs::write(&path, frame.pixels()).expect("a preview");
+        drawn += 1;
+    }
+    eprintln!("previews drawn {drawn}, failed {failed:?}");
+    assert!(failed.is_empty(), "previews failed: {failed:?}");
+}

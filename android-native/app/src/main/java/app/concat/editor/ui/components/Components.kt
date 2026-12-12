@@ -51,7 +51,6 @@ import app.concat.editor.ui.theme.ConcatColors
 import app.concat.editor.ui.theme.ConcatType
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.Spacing
-import app.concat.editor.ui.theme.frame3d
 
 /** One of the desktop's glyphs, tinted. Icons use three sizes only: 16 (inline), 20 (buttons, fields, menus) and 24 (toolbars, navigation). */
 @Composable
@@ -207,7 +206,6 @@ fun ToolPanel(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = Radii.xl, topEnd = Radii.xl))
             .background(ConcatColors.launchPanel)
-            .frame3d(arm = 12.dp, thickness = 3.dp, inset = 8.dp)
             // Taps on the panel stay on the panel, never reaching the timeline below.
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
     ) {
@@ -277,7 +275,7 @@ fun ToolButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // The active tool sits on a soft crimson pill; the rest on nothing.
+        // The active tool sits on a soft mint pill; the rest on nothing.
         Box(
             Modifier.size(width = 40.dp, height = 28.dp)
                 .clip(RoundedCornerShape(Radii.md))

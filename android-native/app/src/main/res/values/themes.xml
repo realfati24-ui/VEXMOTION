@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
-    <!-- The app's theme: black behind everything, so a frame that is not drawn
+    <!-- The app's theme: Deep Black behind everything, so a frame that is not drawn
          yet is never white. Compose paints the rest (ui/theme/Theme.kt). -->
     <style name="Theme.Vexmotion" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/vex_background</item>
@@ -11,7 +11,7 @@
     </style>
 
     <!-- The launch splash, on every Android version (androidx.core:core-splashscreen):
-         the mark on VEXMOTION black, then Theme.Vexmotion once the first frame is up. -->
+         the mark on VEXMOTION Deep Black, then Theme.Vexmotion once the first frame is up. -->
     <style name="Theme.Vexmotion.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/vex_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/vex_splash_icon</item>

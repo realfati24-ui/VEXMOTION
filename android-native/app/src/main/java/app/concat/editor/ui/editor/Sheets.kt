@@ -65,6 +65,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import app.concat.editor.export.ExportState
 import app.concat.editor.ui.Palette
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import app.concat.editor.ui.components.ChoiceChip
+import app.concat.editor.ui.theme.ConcatColors
+import app.concat.editor.ui.theme.Radii
 
 /** Settings, then progress and Cancel, then Share: the export from start to end. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +94,10 @@ fun ExportSheet(model: EditorViewModel, onDismiss: () -> Unit) {
         onDismiss()
     }
 
-    ModalBottomSheet(onDismissRequest = { if (state !is ExportState.Running) close() else onDismiss() }) {
+    ModalBottomSheet(
+        onDismissRequest = { if (state !is ExportState.Running) close() else onDismiss() },
+        containerColor = ConcatColors.launchPanel,
+    ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (val now = state) {
                 ExportState.Idle -> {
@@ -112,11 +120,21 @@ fun ExportSheet(model: EditorViewModel, onDismiss: () -> Unit) {
                         val bytes = choice.estimate(view.width, view.height, view.fps, view.duration)
                         Text(stringResource(R.string.phoneExport_estimate, sizeLabel(bytes)), color = Palette.muted, fontSize = 12.sp)
                     }
-                    Button(onClick = ::start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_export)) }
+                    Button(onClick = ::start, shape = RoundedCornerShape(Radii.md), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.common_export)) }
                 }
                 is ExportState.Running -> {
                     Text(stringResource(R.string.phoneSheets_exporting, now.title), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    LinearProgressIndicator(progress = { now.fraction }, modifier = Modifier.fillMaxWidth())
+                    // A red ring with the percentage in the middle, as in the design reference.
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { now.fraction },
+                            modifier = Modifier.size(120.dp),
+                            strokeWidth = 8.dp,
+                            color = ConcatColors.accent,
+                            trackColor = ConcatColors.launchField,
+                        )
+                        Text("${(now.fraction * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    }
                     Text(stringResource(R.string.phoneSheets_progress, (now.fraction * 100).toInt(), now.stage), color = Palette.muted, fontSize = 12.sp)
                     Text(stringResource(R.string.phoneSheets_carriesOn), color = Palette.muted, fontSize = 12.sp)
                     OutlinedButton(onClick = model.exports::cancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }
@@ -126,7 +144,8 @@ fun ExportSheet(model: EditorViewModel, onDismiss: () -> Unit) {
                     Text(now.note ?: stringResource(R.string.phoneExport_savedToMovies), color = Palette.muted, fontSize = 12.sp)
                     Button(
                         onClick = { context.startActivity(model.exports.shareIntent(now)) },
-                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(Radii.md),
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) { Text(stringResource(R.string.phoneSheets_share)) }
                     OutlinedButton(onClick = close, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.phoneCommon_done)) }
                 }
@@ -149,7 +168,7 @@ private fun ExportLabel(text: String) = Text(text, color = Palette.muted, fontSi
 private fun <T> ExportChips(options: List<T>, chosen: T, label: @Composable (T) -> String, onChoose: (T) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (option in options) {
-            FilterChip(selected = option == chosen, onClick = { onChoose(option) }, label = { Text(label(option)) })
+            ChoiceChip(label(option), selected = option == chosen, onClick = { onChoose(option) })
         }
     }
 }
