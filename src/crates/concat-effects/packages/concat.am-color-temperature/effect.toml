@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-color-temperature"
+name = "Color Temperature"
+kind = "effect"
+category = "Color"
+order = 401
+description = "Lights the picture as if by a source of another colour temperature, taking the original as 6500 K."
+
+[[param]]
+key = "temperature"
+label = "Temperature"
+unit = "K"
+min = 1000
+max = 40000
+step = 100
+default = 6500
+animate = true
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { temperature = 3200 }

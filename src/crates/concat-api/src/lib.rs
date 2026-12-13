@@ -524,6 +524,11 @@ impl Api {
                 name,
                 fills,
             } => view(self.instantiate(&template, &location, &name, fills)?),
+            Request::ProjectImportXml {
+                location,
+                name,
+                file,
+            } => view(self.import_xml(&location, name.as_deref(), &file)?),
             Request::TemplateSave { path, name } => {
                 Ok(Reply::Template(self.save_template(&path, &name)?))
             }
@@ -823,6 +828,46 @@ impl Api {
     pub fn import(&mut self, path: &str, file: &str) -> Result<EditorView, ApiError> {
         let media = media::probe(file).map_err(ApiError::failed)?.to_new_media();
         self.apply_doc(path, DocCommand::AddMedia { media })
+    }
+
+    /// [`Request::ProjectImportXml`]: the folder, a manifest that holds
+    /// the Alight Motion project's edit, and a session on it, whose open
+    /// makes the document. Nothing is made of a file that cannot be read.
+    pub fn import_xml(
+        &mut self,
+        location: &str,
+        name: Option<&str>,
+        file: &str,
+    ) -> Result<EditorView, ApiError> {
+        /// Past this a file is no project: the largest a scene of many
+        /// thousands of layers comes to.
+        const MOST: u64 = 64 * 1024 * 1024;
+        self.writable(location)?;
+        let size = std::fs::metadata(file)
+            .map_err(|error| ApiError::failed(format!("{file} could not be read: {error}")))?
+            .len();
+        if size > MOST {
+            return Err(ApiError::invalid(format!(
+                "{file} is {size} bytes, more than a project's XML comes to"
+            )));
+        }
+        let bytes = std::fs::read(file)
+            .map_err(|error| ApiError::failed(format!("{file} could not be read: {error}")))?;
+        let text = String::from_utf8(bytes)
+            .map_err(|error| ApiError::invalid(format!("{file} is not UTF-8 text: {error}")))?;
+        let name = name
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned)
+            .or_else(|| {
+                Path::new(file)
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .map(str::to_owned)
+            })
+            .unwrap_or_else(|| "Alight Motion project".to_owned());
+        let info = projects::create_from_alight(location, &name, &text).map_err(ApiError::failed)?;
+        self.adopt(info)
     }
 
     /// [`Request::TemplateInstantiate`].

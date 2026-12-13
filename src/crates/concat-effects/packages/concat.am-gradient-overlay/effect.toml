@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-gradient-overlay"
+name = "Gradient Overlay"
+kind = "effect"
+category = "Color"
+order = 407
+description = "Lays a two-colour gradient over the picture."
+
+[[param]]
+key = "hue_a"
+label = "Start hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 330
+animate = true
+
+[[param]]
+key = "hue_b"
+label = "End hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 210
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 90
+animate = true
+
+[[param]]
+key = "opacity"
+label = "Opacity"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { opacity = 60 }

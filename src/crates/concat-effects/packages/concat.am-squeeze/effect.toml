@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-squeeze"
+name = "Squeeze"
+kind = "effect"
+category = "Distort"
+order = 425
+description = "Pinches the picture in at its middle, or swells it out."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-radial-wipe"
+name = "Radial Wipe"
+kind = "effect"
+category = "Motion"
+order = 438
+description = "Reveals the layer with an edge that sweeps round its middle like a clock hand."
+
+[[param]]
+key = "progress"
+label = "Progress"
+unit = "%"
+min = 0
+max = 100
+step = 0.5
+default = 50
+animate = true
+
+[[param]]
+key = "angle"
+label = "Start angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "feather"
+label = "Feather"
+unit = "%"
+min = 0
+max = 50
+step = 0.5
+default = 2
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { progress = 60 }

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-tiles"
+name = "Tiles"
+kind = "effect"
+category = "Split & Mirror"
+order = 431
+description = "Repeats the whole picture in a grid of tiles."
+
+[[param]]
+key = "columns"
+label = "Columns"
+min = 1
+max = 20
+step = 1
+default = 3
+animate = true
+
+[[param]]
+key = "rows"
+label = "Rows"
+min = 1
+max = 20
+step = 1
+default = 3
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-long-shadow"
+name = "Long Shadow"
+kind = "effect"
+category = "Light"
+order = 421
+description = "Casts a long, straight, flat shadow from the layer."
+
+[[param]]
+key = "shadow_length"
+label = "Length"
+unit = "px"
+min = 0
+max = 400
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 45
+animate = true
+
+[[param]]
+key = "opacity"
+label = "Opacity"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { shadow_length = 200 }

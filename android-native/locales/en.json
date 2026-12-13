@@ -596,6 +596,8 @@
   "phoneProjects.defaultName": "Project {0}",
   "phoneProjects.deleteBody": "The project and its folder go for good. Media picked from the phone stays on the phone.",
   "phoneProjects.deleteTitle": "Delete \"{0}\"?",
+  "phoneProjects.importXml": "Import Alight Motion XML",
+  "phoneProjects.importXmlFailed": "The XML could not be imported.",
   "phoneProjects.inMemory": "In-memory engine: built without the native library",
   "phoneProjects.noMatch": "Nothing matches \"{0}\".",
   "phoneProjects.none": "No projects yet. Start one above.",

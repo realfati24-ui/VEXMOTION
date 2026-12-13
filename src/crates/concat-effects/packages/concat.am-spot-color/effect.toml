@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-spot-color"
+name = "Spot Color"
+kind = "effect"
+category = "Color"
+order = 405
+description = "Keeps one range of hues and turns everything else grey."
+
+[[param]]
+key = "hue"
+label = "Hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "range"
+label = "Range"
+unit = "°"
+min = 0
+max = 180
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "softness"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { hue = 10 }

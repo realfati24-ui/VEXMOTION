@@ -13,6 +13,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import app.concat.editor.ui.components.popIn
 import android.app.Application
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.IOException
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
@@ -197,6 +202,38 @@ class ProjectsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /**
+     * A new project from the XML an Alight Motion project exports: the file copied in, `project.importXml`,
+     * the document saved, then [onOpen] with the folder.
+     */
+    fun importAlightXml(uri: Uri, onOpen: (String) -> Unit) {
+        viewModelScope.launch {
+            val context = getApplication<Application>()
+            try {
+                val (file, title) = withContext(Dispatchers.IO) {
+                    var shown = ""
+                    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) shown = it.getString(0) ?: ""
+                    }
+                    val target = File(context.cacheDir, "alight-${System.currentTimeMillis()}.xml")
+                    val input = context.contentResolver.openInputStream(uri) ?: throw IOException("The provider would not open $uri")
+                    input.use { stream -> target.outputStream().use { stream.copyTo(it, 1 shl 20) } }
+                    target to shown.substringBeforeLast('.').ifBlank { "Alight Motion project" }
+                }
+                try {
+                    val name = uniqueName(title)
+                    val path = app.api.importAlightXml(app.projectsDir.absolutePath, name, file.absolutePath)
+                    app.api.close(path, save = true)
+                    onOpen(path)
+                } finally {
+                    file.delete()
+                }
+            } catch (error: Exception) {
+                _ui.update { it.copy(message = error.message ?: context.getString(R.string.phoneProjects_importXmlFailed)) }
+            }
+        }
+    }
+
     /** A new name: open, `project.save` with the name, close. */
     fun rename(project: ProjectInfo, name: String) {
         viewModelScope.launch {
@@ -300,6 +337,9 @@ fun ProjectsScreen(
     var sortByName by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf<String?>(null) }
     var templates by remember { mutableStateOf(false) }
+    val pickXml = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) model.importAlightXml(uri) { path -> onOpen(path, null) }
+    }
     var renaming by remember { mutableStateOf<ProjectInfo?>(null) }
     var deleting by remember { mutableStateOf<ProjectInfo?>(null) }
     LaunchedEffect(Unit) {
@@ -366,6 +406,11 @@ fun ProjectsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         QuickAction(ConcatIcons.Rows, stringResource(R.string.mediaPane_autoCaptions), Modifier.weight(1f)) { creating = "captions" }
                         QuickAction(ConcatIcons.Waveform, stringResource(R.string.speech_textToSpeech), Modifier.weight(1f)) { creating = "speech" }
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    QuickAction(ConcatIcons.Import, stringResource(R.string.phoneProjects_importXml), Modifier.fillMaxWidth()) {
+                        pickXml.launch(arrayOf("text/xml", "application/xml", "text/*", "application/octet-stream"))
                     }
                 }
 

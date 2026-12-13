@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-grid"
+name = "Grid"
+kind = "effect"
+category = "Stylize"
+order = 415
+description = "Draws grid lines over the picture."
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "px"
+min = 8
+max = 300
+step = 1
+default = 80
+animate = true
+
+[[param]]
+key = "line_width"
+label = "Line width"
+unit = "px"
+min = 1
+max = 20
+step = 0.5
+default = 2
+animate = true
+
+[[param]]
+key = "shade"
+label = "Shade"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 80
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6

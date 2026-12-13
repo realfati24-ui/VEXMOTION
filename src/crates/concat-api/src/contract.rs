@@ -74,6 +74,7 @@ fn reply_schema(method: &str, generator: &mut SchemaGenerator) -> Option<Value> 
         | "edit.undo"
         | "edit.redo"
         | "media.import"
+        | "project.importXml"
         | "template.instantiate"
         | "captions.place"
         | "captions.import"

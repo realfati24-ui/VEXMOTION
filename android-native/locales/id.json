@@ -596,6 +596,8 @@
   "phoneProjects.defaultName": "Proyek {0}",
   "phoneProjects.deleteBody": "Proyek dan foldernya dihapus permanen. Media yang dipilih dari ponsel tetap ada di ponsel.",
   "phoneProjects.deleteTitle": "Hapus \"{0}\"?",
+  "phoneProjects.importXml": "Impor XML Alight Motion",
+  "phoneProjects.importXmlFailed": "XML tidak dapat diimpor.",
   "phoneProjects.inMemory": "Mesin dalam memori: dibuat tanpa pustaka asli",
   "phoneProjects.noMatch": "Tidak ada yang cocok dengan \"{0}\".",
   "phoneProjects.none": "Belum ada proyek. Mulai satu di atas.",

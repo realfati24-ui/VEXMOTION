@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-hue-shift"
+name = "Hue Shift"
+kind = "effect"
+category = "Color"
+order = 402
+description = "Turns every colour round the colour wheel by an angle."
+
+[[param]]
+key = "hue"
+label = "Hue"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { hue = 90 }

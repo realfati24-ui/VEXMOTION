@@ -193,6 +193,53 @@ pub fn create(
     })
 }
 
+/// Creates a project folder from the XML of an Alight Motion project: the
+/// folder, and a manifest that holds the edit itself, which opening the
+/// project makes into its document as it does for a project of an earlier
+/// VEXMOTION (see the session's module docs).
+///
+/// The XML is read and made a document in memory first, so one that
+/// cannot be read fails here with nothing written. Refuses a folder that
+/// already holds a manifest, as [`create`] does.
+pub fn create_from_alight(location: &str, name: &str, xml: &str) -> Result<ProjectInfo, String> {
+    let converted = concat_import::alight::convert(xml)
+        .map_err(|why| format!("the Alight Motion project could not be read: {why}"))?;
+    let text = serde_json::to_string(&converted.edit)
+        .map_err(|error| format!("could not encode the project: {error}"))?;
+    concat_import::import_project(&text).map_err(|error| error.to_string())?;
+
+    let info = create(
+        location,
+        name,
+        converted.width,
+        converted.height,
+        i64::from(converted.rate_num),
+        i64::from(converted.rate_den),
+        concat_export::rgba::OPAQUE_BLACK,
+    )?;
+    let mut edit = converted.edit;
+    if let Some(map) = edit.as_object_mut() {
+        map.insert(
+            "name".to_owned(),
+            serde_json::Value::String(name.to_owned()),
+        );
+    }
+    let written = serde_json::to_vec_pretty(&edit)
+        .map_err(|error| format!("could not encode the project: {error}"))
+        .and_then(|encoded| {
+            let manifest = manifest_path(Path::new(&info.path));
+            std::fs::write(&manifest, encoded)
+                .map_err(|error| format!("could not write {}: {error}", manifest.display()))
+        });
+    if let Err(error) = written {
+        // A folder with a settings-only manifest is an empty project; the
+        // person asked for the XML's, so none is left behind.
+        let _ = std::fs::remove_dir_all(&info.path);
+        return Err(error);
+    }
+    Ok(info)
+}
+
 /// A snapshot's place in this process's write order.
 ///
 /// Minted by [`ticket`] where a document is captured - on the thread that

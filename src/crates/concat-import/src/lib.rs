@@ -31,9 +31,16 @@
 //!
 //! The project's name is the manifest's, which the host keeps, and is
 //! not part of the document.
+//!
+//! # A project of Alight Motion
+//!
+//! The same door opens the XML Alight Motion exports ([`alight`]): it is
+//! made the JSON of an edit first, then imported like any other, with
+//! notes on what the XML held that this version cannot play.
 
 #![forbid(unsafe_code)]
 
+pub mod alight;
 mod build;
 mod clip;
 mod look;
@@ -60,6 +67,8 @@ pub enum ImportError {
     NotJson(String),
     /// It is JSON, and not an edit saved by an earlier Concat.
     NotAnEdit,
+    /// It is the XML of an Alight Motion project that could not be read.
+    NotAlightXml(String),
     /// It holds more ids than a document can count.
     TooLarge,
     /// The document made of it broke a rule of the model that setting
@@ -74,6 +83,9 @@ impl fmt::Display for ImportError {
                 write!(f, "the project's file is not readable JSON: {why}")
             }
             ImportError::NotAnEdit => f.write_str("the file is not a project of an earlier VEXMOTION"),
+            ImportError::NotAlightXml(why) => {
+                write!(f, "the Alight Motion project's XML could not be read: {why}")
+            }
             ImportError::TooLarge => {
                 f.write_str("the project holds more than a document can count")
             }
@@ -121,12 +133,27 @@ pub fn import_project(text: &str) -> Result<(Document<Model>, Vec<Note>), Import
 
 /// [`import_project`], with what the earlier ids became.
 pub fn import(text: &str) -> Result<Imported, ImportError> {
-    let value: Value =
-        serde_json::from_str(text).map_err(|error| ImportError::NotJson(error.to_string()))?;
+    // The XML of an Alight Motion project is made the JSON of an edit
+    // first; what it could not carry over comes along as notes.
+    let converted = if alight::is_alight_xml(text) {
+        Some(alight::convert(text).map_err(ImportError::NotAlightXml)?)
+    } else {
+        None
+    };
+    let value: Value = match &converted {
+        Some(converted) => converted.edit.clone(),
+        None => serde_json::from_str(text)
+            .map_err(|error| ImportError::NotJson(error.to_string()))?,
+    };
     if !is_earlier_edit(&value) {
         return Err(ImportError::NotAnEdit);
     }
     let mut build = Build::new();
+    if let Some(converted) = &converted {
+        for (place, what) in &converted.notes {
+            build.note(place, what.clone());
+        }
+    }
     let mut top = Fields::of(&value);
     top.skip(&WRITERS);
     top.skip(&["version", "name"]);

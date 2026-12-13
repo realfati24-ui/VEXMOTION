@@ -184,6 +184,22 @@ pub enum Request {
         /// The file for each slot.
         fills: Vec<Fill>,
     },
+    /// Makes a project from the XML an Alight Motion project exports
+    /// (Export > XML), and opens it. The XML holds no media, only where
+    /// each file was, so every file is a placeholder for the person's own
+    /// to replace; what the XML held that this build cannot play is named
+    /// in the opened project's import notes. A file that is not an Alight
+    /// Motion scene makes nothing.
+    #[serde(rename = "project.importXml")]
+    ProjectImportXml {
+        /// The directory the project folder is made in.
+        location: String,
+        /// The project's name; the file's own name when absent.
+        #[serde(default)]
+        name: Option<String>,
+        /// The `.xml` file to read.
+        file: String,
+    },
     /// Packs an open project into a new template bundle.
     #[serde(rename = "template.save")]
     TemplateSave {

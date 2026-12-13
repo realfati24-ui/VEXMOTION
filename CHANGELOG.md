@@ -3,6 +3,31 @@
 All notable changes to VEXMOTION. The version is the one in `src/Cargo.toml`; a release is made
 by pushing a tag `v<version>` (see `.github/workflows/release.yml`).
 
+## [0.25.0] - 2026-12-13
+
+### Alight Motion effects
+
+- 40 new effects with the names and knobs of Alight Motion's own (<https://guide.alightmotion.com/effects/>), each its
+  own package `concat.am-<name>`: Brightness / Contrast, Color Temperature, Hue Shift, Highlights and Shadows,
+  Colorize, Spot Color, Solid Color, Gradient Overlay, Four-color Gradient, Threshold, Find Edges, Voronoi Cells,
+  Hexagon Tiling, Stripes, Checker, Grid, Dots, Box Blur, Unsharp Mask, Linear Streaks, Zoom Streaks, Long Shadow,
+  Noise, Pinch/Bulge, Spherize, Squeeze, Stretch Axis, Polar Coordinates, Circular Ripple, Oscillate, Offset, Tiles,
+  Flip Layer, Spin, Pulse Opacity, Pulse Size, Blink, Wipe, Radial Wipe and RGB Split.
+- They sit on the existing shelves (Color, Stylize, Blur, Distort, Motion ...). No existing effect, look or
+  transition was removed, so projects that use them open as before.
+- `scripts/make_alight_effects.py` writes the packages; they have no card pictures of their own yet.
+
+### Import Alight Motion XML
+
+- **Import Alight Motion XML** on the home screen opens the XML that Alight Motion's Export > XML writes as a new
+  project: the frame (size, rate, background), pictures, videos, sounds, text and basic shapes with their position,
+  size, rotation, opacity, keys and easing, blend modes, in-point and speed, and the layers of nested scenes, on lanes
+  that keep the stacking order.
+- The XML holds no media, so every file comes in as a placeholder to replace. Effects, masks, cameras, null layers,
+  drawings, outline shapes and speed curves are not carried over, and the import notes name each layer that had one.
+- Fixed the release build: the `blend.*` strings sat inside the `"_"` block of `en.json` and `id.json`, so
+  `concatLocales` found no English for them.
+
 ## [0.10.2] - 2026-12-13
 
 The **Black & Red** release: the look of the v2.5 design reference, 45 new effects, and a release workflow.

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-highlights-and-shadows"
+name = "Highlights and Shadows"
+kind = "effect"
+category = "Color"
+order = 403
+description = "Lifts or deepens the light and dark parts of the picture on their own."
+
+[[param]]
+key = "highlights"
+label = "Highlights"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "shadows"
+label = "Shadows"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { shadows = 60, highlights = -40 }

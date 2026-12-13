@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-noise"
+name = "Noise"
+kind = "effect"
+category = "Film"
+order = 422
+description = "Adds grain to the picture."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 25
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "px"
+min = 1
+max = 20
+step = 0.5
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 40 }

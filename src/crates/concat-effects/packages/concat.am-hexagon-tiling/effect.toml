@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-hexagon-tiling"
+name = "Hexagon Tiling"
+kind = "effect"
+category = "Stylize"
+order = 412
+description = "Makes the picture out of flat hexagonal tiles."
+
+[[param]]
+key = "size"
+label = "Tiles across"
+min = 4
+max = 100
+step = 1
+default = 16
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { size = 12 }

@@ -66,6 +66,16 @@ class ConcatApi(val engine: EngineBridge) {
         return listProjects().firstOrNull()?.path ?: throw ApiException("failed", "the new project is not in recents")
     }
 
+    /**
+     * `project.importXml`: a new project under [location] from the XML Alight Motion exports ([file]),
+     * named [name]; where it is. The XML holds no media, so its files come in as placeholders.
+     */
+    suspend fun importAlightXml(location: String, name: String, file: String): String {
+        request(method("project.importXml").put("location", location).put("name", name).put("file", file))
+        // The reply is the new project's view, which names no folder; recents put it first.
+        return listProjects().firstOrNull()?.path ?: throw ApiException("failed", "the new project is not in recents")
+    }
+
     suspend fun open(path: String) = view(method("project.open").put("path", path))
 
     // -- templates --

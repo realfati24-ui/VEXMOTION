@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-voronoi-cells"
+name = "Voronoi Cells"
+kind = "effect"
+category = "Stylize"
+order = 411
+description = "Breaks the picture into irregular flat cells, like stained glass."
+
+[[param]]
+key = "scale"
+label = "Scale"
+min = 2
+max = 60
+step = 1
+default = 12
+animate = true
+
+[[param]]
+key = "randomness"
+label = "Randomness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { scale = 10 }

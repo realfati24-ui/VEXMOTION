@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-rgb-split"
+name = "RGB Split"
+kind = "effect"
+category = "Glitch"
+order = 439
+description = "Pulls the red and blue channels apart from the green."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "px"
+min = 0
+max = 100
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
+params = { amount = 24 }

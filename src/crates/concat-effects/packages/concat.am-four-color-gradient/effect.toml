@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.am-four-color-gradient"
+name = "Four-color Gradient"
+kind = "effect"
+category = "Color"
+order = 408
+description = "Lays a gradient of four corner colours over the picture."
+
+[[param]]
+key = "hue_top_left"
+label = "Top left hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "hue_top_right"
+label = "Top right hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 60
+animate = true
+
+[[param]]
+key = "hue_bottom_left"
+label = "Bottom left hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 240
+animate = true
+
+[[param]]
+key = "hue_bottom_right"
+label = "Bottom right hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 300
+animate = true
+
+[[param]]
+key = "opacity"
+label = "Opacity"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.6
