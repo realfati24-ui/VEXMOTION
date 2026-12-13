@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-drift"
+name = "Drift"
+kind = "effect"
+category = "Motion"
+order = 312
+description = "A slow, wandering camera move: a pan, a rise and a breath of zoom."
+
+[[param]]
+key = "amount"
+label = "Distance"
+unit = "%"
+min = 0
+max = 20
+step = 0.5
+default = 5
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0.05
+max = 2
+step = 0.05
+default = 0.3
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom"
+unit = "%"
+min = 100
+max = 140
+step = 1
+default = 114
+animate = true
+
+[[param]]
+key = "blur"
+label = "Motion blur"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { blur = 40, amount = 10, speed = 0.4 }

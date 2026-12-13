@@ -3,6 +3,14 @@
 
 package app.concat.editor.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
@@ -39,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -80,7 +89,7 @@ fun IconAction(
     ) { ConcatIcon(icon, tint = tint, size = size, label = label) }
 }
 
-/** The primary action: solid lime, dark ink. */
+/** The primary action: an ember-gradient pill, white ink. */
 @Composable
 fun AccentButton(
     text: String,
@@ -94,7 +103,7 @@ fun AccentButton(
         modifier
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(if (enabled) ConcatColors.accent else ConcatColors.raised)
+            .background(if (enabled) ConcatColors.ember else Brush.horizontalGradient(listOf(ConcatColors.raised, ConcatColors.raised)))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
@@ -131,26 +140,30 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** A choice among a few: lime outline and text when picked. */
+/** A choice among a few: a pill, filled with the ember gradient when picked. */
 @Composable
 fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     Box(
         modifier
-            .height(32.dp)
+            .height(36.dp)
             .clip(shape)
-            .background(if (selected) ConcatColors.accentSoft else ConcatColors.raised)
-            .border(1.dp, if (selected) ConcatColors.accent else Color.Transparent, shape)
+            .background(if (selected) ConcatColors.ember else Brush.horizontalGradient(listOf(ConcatColors.raised, ConcatColors.raised)))
+            .border(1.dp, if (selected) Color.Transparent else ConcatColors.line, shape)
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp)
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = ConcatType.label, color = if (selected) ConcatColors.accent else ConcatColors.fg, maxLines = 1)
+        Text(text, style = ConcatType.label, color = if (selected) ConcatColors.onAccent else ConcatColors.fg, maxLines = 1)
     }
 }
 
-/** A labelled slider with its value on the right, lime on a dark rail. */
+/**
+ * A labelled number with a ruler under it, as in Alight Motion: drag the
+ * scale to set it; the value shows on the right. [steps] is the number of
+ * stops strictly between the ends, as a Slider's, for a value that snaps.
+ */
 @Composable
 fun ValueSlider(
     label: String,
@@ -162,25 +175,20 @@ fun ValueSlider(
     steps: Int = 0,
     onDone: () -> Unit = {},
 ) {
+    val shape = RoundedCornerShape(Radii.md)
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = ConcatType.label, color = ConcatColors.fgMuted, modifier = Modifier.weight(1f))
             Text(describe(value), style = ConcatType.timecode, color = ConcatColors.accent)
         }
-        Slider(
-            value = value.coerceIn(range),
+        Spacer(Modifier.height(4.dp))
+        RulerSlider(
+            value = value,
             onValueChange = onChange,
+            range = range,
+            step = if (steps > 0) (range.endInclusive - range.start) / (steps + 1) else 0f,
             onValueChangeFinished = onDone,
-            valueRange = range,
-            steps = steps,
-            colors = SliderDefaults.colors(
-                thumbColor = ConcatColors.fgHot,
-                activeTrackColor = ConcatColors.accent,
-                inactiveTrackColor = ConcatColors.fieldActive,
-                activeTickColor = ConcatColors.onAccent,
-                inactiveTickColor = ConcatColors.fgDim,
-            ),
-            modifier = Modifier.height(36.dp),
+            modifier = Modifier.clip(shape).background(ConcatColors.launchRaised),
         )
     }
 }
@@ -201,8 +209,24 @@ fun ToolPanel(
     padding: PaddingValues = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // The opening effect: the panel rises into place and fades in; closing it (the
+    // cross or the tick) lets it sink and fade out first, then hands over to the caller.
+    val appear = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(340, easing = FastOutSlowInEasing)) }
+    fun leave(then: () -> Unit) {
+        if (appear.targetValue == 0f) return
+        scope.launch {
+            appear.animateTo(0f, tween(200, easing = FastOutLinearInEasing))
+            then()
+        }
+    }
     Column(
         modifier
+            .graphicsLayer {
+                translationY = (1f - appear.value) * 72.dp.toPx()
+                alpha = appear.value
+            }
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = Radii.xl, topEnd = Radii.xl))
             .background(ConcatColors.launchPanel)
@@ -216,7 +240,7 @@ fun ToolPanel(
             Modifier.fillMaxWidth().height(44.dp).padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(ConcatIcons.Close, stringResource(R.string.voiceover_close), onClose, size = 20.dp)
+            IconAction(ConcatIcons.Close, stringResource(R.string.voiceover_close), { leave(onClose) }, size = 20.dp)
             Text(
                 title,
                 style = ConcatType.heading,
@@ -228,8 +252,8 @@ fun ToolPanel(
             actions()
             if (onConfirm != null) {
                 Box(
-                    Modifier.padding(end = Spacing.xs).size(34.dp).clip(CircleShape).background(ConcatColors.accent)
-                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.phoneCommon_done), onClick = onConfirm),
+                    Modifier.padding(end = Spacing.xs).size(36.dp).clip(CircleShape).background(ConcatColors.ember)
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.phoneCommon_done), onClick = { leave(onConfirm) }),
                     contentAlignment = Alignment.Center,
                 ) { ConcatIcon(ConcatIcons.Check, tint = ConcatColors.onAccent, size = 20.dp, label = stringResource(R.string.phoneCommon_done)) }
             }
@@ -275,13 +299,13 @@ fun ToolButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // The active tool sits on a soft mint pill; the rest on nothing.
+        // The active tool sits on an ember pill; the rest on nothing.
         Box(
             Modifier.size(width = 40.dp, height = 28.dp)
                 .clip(RoundedCornerShape(Radii.md))
-                .background(if (active) ConcatColors.accentSoft else Color.Transparent),
+                .background(if (active) ConcatColors.ember else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))),
             contentAlignment = Alignment.Center,
-        ) { ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 24.dp) }
+        ) { ConcatIcon(icon, tint = if (active) ConcatColors.onAccent else ConcatColors.fg, size = 24.dp) }
         Spacer(Modifier.height(3.dp))
         Text(
             label,

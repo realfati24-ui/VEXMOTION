@@ -3,22 +3,60 @@
 All notable changes to VEXMOTION. The version is the one in `src/Cargo.toml`; a release is made
 by pushing a tag `v<version>` (see `.github/workflows/release.yml`).
 
-## [0.3.0] - 2026-12-12
+## [0.10.2] - 2026-12-13
 
 The **Black & Red** release: the look of the v2.5 design reference, 45 new effects, and a release workflow.
 
-### New look (from the design reference)
+### New look: Nova, with four themes
 
-- The palette of the reference: Deep Black #0A0A0C, Obsidian #141416, Dark Charcoal #1F1F24, Vex Red #E51E2B
-  (primary buttons), Neon Crimson #FF2B3C (accent: selection, playhead, slider fill), white text.
-- Home now follows the reference: a **Local Projects (n)** card with the space the projects take on the phone and a
-  red bar, a tall red **New Project** card ("Start editing a new video"), and **Recent Projects** as a two-column
-  grid of landscape thumbnails with the name and "• 01:24" under each. The wordmark is all white. The
-  "Continue editing" card is gone (the first recent project is the one you were last in).
-- Export sheet: red-outlined choice chips, rounded red buttons, and a red progress ring with the percentage.
-- Corner radii 4 / 8 / 12 / 16 / 22 dp; the clip-kind colours on the timeline are the red-led set again.
-- All 325 package icons redrawn on a near-black tile with silver and red (`make_package_icons.py`).
-- Splash and window background are Deep Black.
+- A new identity, not a recolour: the default is **Nova** (ink-indigo with a violet-to-cyan gradient), and
+  **Settings > Theme** switches between four palettes at once, kept between runs: **Nova**, **Ember** (the
+  reference's black and red, into orange), **Aurora** (navy, mint into sky blue) and **Sunset** (warm black, rose
+  into amber). Every screen reads its colours from the palette in use.
+- A new shape language: capsules and big radii (8 / 12 / 18 / 24 / 32 dp), one gradient for everything primary,
+  chosen or pressed (buttons, chips, the active tool, the confirm tick), gradient wordmark, soft pools of the
+  gradient behind Home.
+- Home: a wide **New Project** capsule whose gradient drifts slowly, a Local Projects card with a gradient bar,
+  a capsule search field, recent projects as **poster tiles** (name and "• 01:24" over a fade at the bottom),
+  and a **floating capsule bar** whose chosen item is a gradient pill with its name.
+- Export sheet: ring with the percentage, rounded buttons. Effects sheet: full picture tiles.
+
+### Motion presets (15 new, category Motion)
+
+- Bounce, Drop Bounce, Elastic Pop, Rubber Band, Swing, Wobble Sway, Shake Hard, Whip Pan, Spin In, Slide Pop,
+  Flip Turn, Orbit, Drift, Zoom Whip and Glitch Jump: ready-made movements in the way of Alight Motion's presets.
+- Each is one movement (`pose(t)`: where the picture is, how big, how turned, at clip time `t`) and every one has a
+  **Motion blur** knob that is real: the picture is drawn at twelve instants across the shutter and averaged, so a
+  fast move streaks the way a camera sees it (`scripts/make_motion_effects.py`). Speed, size and direction are
+  knobs too, and any of them can be keyframed.
+- Each has its own picture (the move caught mid-motion), drawn by the compositor like the others.
+
+### Timeline
+
+- The ruler is redrawn after the reference: a thin **green bar for the project's length**, a row of fine ticks
+  with a taller, labelled tick every fifth one, and a **white playhead**.
+
+### Blend
+
+- A new **Blend** tool on a picture clip: Normal, Multiply, Screen, Add, Lighten, Darken (the engine's modes;
+  `BlendPanel`). It opens on Normal, because the clip's mode is not yet reported back to the phone.
+
+### Opening and closing effects
+
+- Screens: a project **grows out of Home** when opened and **shrinks back** when closed; Settings slides in from
+  the side and Home slides back (`MainActivity`, `AnimatedContent`).
+- Tool panels **rise into place and fade in**; closing one (the cross or the tick) lets it **sink and fade out**
+  before it goes (`ToolPanel`).
+- Home's pieces **pop in one after another** (rise, grow from 90 %, fade; `Modifier.popIn`).
+- Sheets and dialogs keep the system's own slide and fade.
+
+### Rulers instead of sliders
+
+- Every number you set (effect knobs, position, scale, rotation, opacity, volume, fades, crop, speech speed)
+  is now set on a **ruler**, as in Alight Motion: a scale of ticks slides under a fixed pointer; drag the scale
+  and the value under the pointer follows. The ticks name themselves (1, 2, 5, 10 ...) to suit the range, so a
+  small range can be set finely. Steps snap; a drag finer than a step still gets there (`RulerSlider.kt`,
+  used by `ValueSlider`, effect knobs and the speech speed).
 
 ### Effects (45 new, `concat.vx-*`)
 
@@ -64,6 +102,9 @@ All 45 shaders load through the engine's own validator (`cargo test -p concat-ef
 - Camera 3D, Orbit, Push In, Entrance and Handheld: the gold "3D frame" at the picture's edge (the yellow
   lines) is removed entirely, the `3D frame` and `Frame finish` knobs with it. The card's edge is now just the
   picture's edge.
+- CI: a build now keeps one artifact, `VEXMOTION-android-arm64` (the APK). The debug-symbols and `concat-native`
+  artifacts are no longer uploaded; the emulator's x86_64 APK (handed to the smoke job) is deleted after a day;
+  the smoke logs are kept only when the smoke test fails.
 - CI: `apt-get update` no longer fails when Microsoft's package repository on the runner answers 403;
   its list files are removed before the update (`mobile.yml`, step "System libraries").
 

@@ -156,6 +156,7 @@ def write_wgsl(e):
         + f"\n// {e['name']}: see effect.toml.\n\n"
         + f"struct Params {{ {fields} }}\n"
         + HELPERS
+        + e.get("pre", "")
         + "\nfn effect(uv: vec2<f32>) -> vec4<f32> {\n"
         + e["body"].strip("\n")
         + "\n}\n"

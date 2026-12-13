@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-shake-hard"
+name = "Shake Hard"
+kind = "effect"
+category = "Motion"
+order = 306
+description = "Hard random jolts across the frame, blurred along the way they jump."
+
+[[param]]
+key = "amount"
+label = "Force"
+unit = "%"
+min = 0
+max = 15
+step = 0.1
+default = 4
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0.2
+max = 4
+step = 0.1
+default = 1
+animate = true
+
+[[param]]
+key = "roll"
+label = "Roll"
+unit = "°"
+min = 0
+max = 12
+step = 0.1
+default = 2
+animate = true
+
+[[param]]
+key = "blur"
+label = "Motion blur"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5
+params = { blur = 55 }

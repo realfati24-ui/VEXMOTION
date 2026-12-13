@@ -3,6 +3,15 @@
 
 package app.concat.editor.ui.projects
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import app.concat.editor.ui.components.popIn
 import android.app.Application
 import app.concat.editor.R
 import androidx.compose.ui.res.stringResource
@@ -312,7 +321,15 @@ fun ProjectsScreen(
             },
         )
     } else {
-        Column(Modifier.fillMaxSize().background(ConcatColors.page).safeDrawingPadding()) {
+        Column(
+            Modifier.fillMaxSize().background(ConcatColors.page)
+                // Two soft pools of the palette's gradient, top right and bottom left.
+                .drawBehind {
+                    drawRect(Brush.radialGradient(listOf(ConcatColors.emberStart.copy(alpha = 0.22f), Color.Transparent), center = Offset(size.width * 0.85f, 0f), radius = size.width * 0.9f))
+                    drawRect(Brush.radialGradient(listOf(ConcatColors.emberEnd.copy(alpha = 0.12f), Color.Transparent), center = Offset(0f, size.height * 0.9f), radius = size.width * 0.8f))
+                }
+                .safeDrawingPadding(),
+        ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -327,7 +344,7 @@ fun ProjectsScreen(
                             Spacer(Modifier.width(Spacing.sm))
                             Row(Modifier.weight(1f)) {
                                 val wordmark = ConcatType.display.copy(fontSize = 22.sp, letterSpacing = 0.6.sp)
-                                Text("VEXMOTION", style = wordmark, color = ConcatColors.fg)
+                                Text("VEXMOTION", style = wordmark.copy(brush = ConcatColors.ember))
                             }
                             IconAction(if (searching) ConcatIcons.Close else ConcatIcons.Search, stringResource(if (searching) R.string.phoneProjects_stopSearching else R.string.phoneCommon_search), {
                                 searching = !searching
@@ -472,10 +489,10 @@ private fun SectionHeader(title: String, action: String? = null, onAction: () ->
 @Composable
 private fun StorageCard(count: Int, usedBytes: Long, totalBytes: Long) {
     val context = LocalContext.current
-    val shape = RoundedCornerShape(Radii.md)
+    val shape = RoundedCornerShape(Radii.lg)
     val share = if (totalBytes > 0) (usedBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else 0f
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, shape)
+        Modifier.popIn(0).fillMaxWidth().clip(shape).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, shape)
             .padding(horizontal = Spacing.md, vertical = Spacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -489,25 +506,40 @@ private fun StorageCard(count: Int, usedBytes: Long, totalBytes: Long) {
             }
         }
         Spacer(Modifier.height(Spacing.sm))
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(ConcatColors.launchField)) {
-            Box(Modifier.fillMaxWidth(share.coerceAtLeast(0.02f)).fillMaxHeight().clip(CircleShape).background(ConcatColors.primary))
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(ConcatColors.launchField)) {
+            Box(Modifier.fillMaxWidth(share.coerceAtLeast(0.02f)).fillMaxHeight().clip(CircleShape).background(ConcatColors.ember))
         }
     }
 }
 
-/** The one primary action on Home: a tall Vex Red card with a plus, as in the design reference. */
+/** The one primary action on Home: a wide ember capsule, the words on the left and a round plus on the right. */
 @Composable
 private fun CreateButton(onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.primary)
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    // The gradient drifts slowly across the capsule, so it seems alive.
+    val shift by rememberInfiniteTransition(label = "hero").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "shift",
+    )
+    val brush = Brush.linearGradient(
+        listOf(ConcatColors.emberStart, ConcatColors.emberEnd, ConcatColors.emberStart),
+        start = Offset(-400f + 800f * shift, 0f),
+        end = Offset(400f + 800f * shift, 400f),
+    )
+    Row(
+        Modifier.popIn(70).fillMaxWidth().height(96.dp).clip(RoundedCornerShape(Radii.xl)).background(brush)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = Spacing.xl),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ConcatIcon(ConcatIcons.Plus, tint = ConcatColors.onPrimary, size = 32.dp)
-        Spacer(Modifier.height(Spacing.xs))
-        Text(stringResource(R.string.vexHome_newProject), style = ConcatType.title, color = ConcatColors.onPrimary)
-        Text(stringResource(R.string.vexHome_newProjectHint), style = ConcatType.caption, color = ConcatColors.onPrimary.copy(alpha = 0.78f))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.vexHome_newProject), style = ConcatType.title.copy(fontSize = 22.sp), color = ConcatColors.onAccent)
+            Spacer(Modifier.height(2.dp))
+            Text(stringResource(R.string.vexHome_newProjectHint), style = ConcatType.caption, color = ConcatColors.onAccent.copy(alpha = 0.85f))
+        }
+        Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+            ConcatIcon(ConcatIcons.Plus, tint = ConcatColors.onAccent, size = 30.dp)
+        }
     }
 }
 
@@ -530,26 +562,37 @@ private fun FeaturedTemplateTile(template: TemplateCard, onClick: () -> Unit) {
 
 @Composable
 private fun HomeNavBar(onTemplates: () -> Unit, onSettings: () -> Unit) {
-    Column(Modifier.background(ConcatColors.page)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(ConcatColors.line))
-        Row(Modifier.fillMaxWidth()) {
-            NavItem(ConcatIcons.Film, stringResource(R.string.vexHome_navHome), selected = true, modifier = Modifier.weight(1f), onClick = {})
-            NavItem(ConcatIcons.Slot, stringResource(R.string.mediaPane_templates), selected = false, modifier = Modifier.weight(1f), onClick = onTemplates)
-            NavItem(ConcatIcons.Settings, stringResource(R.string.common_settings), selected = false, modifier = Modifier.weight(1f), onClick = onSettings)
+    val shape = RoundedCornerShape(36.dp)
+    Box(Modifier.fillMaxWidth().background(ConcatColors.page).padding(horizontal = Spacing.xl, vertical = Spacing.md)) {
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).clip(shape).background(ConcatColors.launchRaised).border(1.dp, ConcatColors.line, shape)
+                .padding(horizontal = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            NavItem(ConcatIcons.Film, stringResource(R.string.vexHome_navHome), selected = true, modifier = Modifier, onClick = {})
+            NavItem(ConcatIcons.Slot, stringResource(R.string.mediaPane_templates), selected = false, modifier = Modifier, onClick = onTemplates)
+            NavItem(ConcatIcons.Settings, stringResource(R.string.common_settings), selected = false, modifier = Modifier, onClick = onSettings)
         }
     }
 }
 
 @Composable
 private fun NavItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Column(
-        modifier.height(60.dp).clickable(role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    val pill = RoundedCornerShape(26.dp)
+    Row(
+        modifier.height(48.dp).clip(pill)
+            .background(if (selected) ConcatColors.ember else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
+            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
+            .padding(horizontal = if (selected) 18.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        ConcatIcon(icon, tint = if (selected) ConcatColors.accent else ConcatColors.fgMuted, size = 24.dp)
-        Spacer(Modifier.height(3.dp))
-        Text(label, style = ConcatType.caption, color = if (selected) ConcatColors.accent else ConcatColors.fgMuted, maxLines = 1)
+        ConcatIcon(icon, tint = if (selected) ConcatColors.onAccent else ConcatColors.fgMuted, size = 24.dp, label = if (selected) null else label)
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = ConcatType.label, color = ConcatColors.onAccent, maxLines = 1)
+        }
     }
 }
 
@@ -577,8 +620,8 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         cursorBrush = SolidColor(ConcatColors.accent),
         decorationBox = { field ->
             Row(
-                Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchPanel)
-                    .border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.md)).padding(horizontal = Spacing.md),
+                Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(ConcatColors.launchPanel)
+                    .border(1.dp, ConcatColors.line, RoundedCornerShape(24.dp)).padding(horizontal = Spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ConcatIcon(ConcatIcons.Search, tint = ConcatColors.fgDim, size = 20.dp)
@@ -599,7 +642,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
     val haptics = LocalHapticFeedback.current
     val project = card.info
     Column(
-        modifier.clip(RoundedCornerShape(Radii.lg)).combinedClickable(
+        modifier.popIn(140).clip(RoundedCornerShape(Radii.lg)).combinedClickable(
             onClick = onOpen,
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -608,7 +651,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
             onLongClickLabel = stringResource(R.string.trackHeader_more),
         ),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(0.82f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel).border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.lg))) {
             if (card.thumbnail != null) {
                 Image(card.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
@@ -616,6 +659,18 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                     Modifier.fillMaxSize().background(ConcatColors.launchRaised),
                     contentAlignment = Alignment.Center,
                 ) { ConcatIcon(ConcatIcons.Film, tint = Color.White.copy(alpha = 0.5f), size = 24.dp) }
+            }
+            Column(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
+                    .padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 10.dp),
+            ) {
+                Text(project.name, style = ConcatType.label.copy(fontSize = ConcatType.body.fontSize), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    card.duration?.let { "\u2022 ${secondsLabel(it)}" } ?: openedLabel(project.openedAt),
+                    style = ConcatType.caption.copy(fontFeatureSettings = "tnum"),
+                    color = Color.White.copy(alpha = 0.72f),
+                )
             }
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconAction(ConcatIcons.More, stringResource(R.string.trackHeader_more), { menu = true }, tint = Color.White, size = 20.dp, box = 36.dp)
@@ -639,15 +694,6 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(project.name, style = ConcatType.label.copy(fontSize = ConcatType.body.fontSize), color = ConcatColors.fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 2.dp))
-        Text(
-            card.duration?.let { "\u2022 ${secondsLabel(it)}" } ?: openedLabel(project.openedAt),
-            style = ConcatType.caption.copy(fontFeatureSettings = "tnum"),
-            color = ConcatColors.fgDim,
-            modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp),
-        )
     }
 }
 

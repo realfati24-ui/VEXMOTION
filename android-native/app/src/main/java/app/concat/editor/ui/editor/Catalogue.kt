@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.Image
+import app.concat.editor.ui.components.RulerSlider
 import app.concat.editor.ui.theme.Radii
 import app.concat.editor.ui.theme.ConcatColors
 import androidx.compose.foundation.shape.CircleShape
@@ -412,15 +413,12 @@ private fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> 
                 val shown = if (param.type == "int" || step >= 1) "%.0f".format(value) else "%.2f".format(value)
                 Text("$shown${param.unit}", color = Palette.accent, fontSize = 12.sp)
             }
-            Slider(
+            RulerSlider(
                 value = value.toFloat().coerceIn(low, high),
-                onValueChange = { raw ->
-                    var next = raw.toDouble()
-                    if (step > 0) next = param.min + ((next - param.min) / step).roundToInt() * step
-                    onChange(next.coerceIn(param.min, param.max))
-                },
-                valueRange = low..high,
-                steps = steps,
+                onValueChange = { raw -> onChange(raw.toDouble().coerceIn(param.min, param.max)) },
+                range = low..high,
+                step = step.toFloat(),
+                modifier = Modifier.clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchRaised),
             )
         }
     }

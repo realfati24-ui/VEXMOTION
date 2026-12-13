@@ -3,6 +3,18 @@
 
 package app.concat.editor
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import app.concat.editor.ui.theme.ConcatColors
+import app.concat.editor.ui.theme.VexPalettes
 import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
@@ -46,6 +58,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        ConcatColors.palette = VexPalettes.load(this)
         // For a run driven over adb: --es open <project folder> [--es tool captions|speech]
         val opening = intent.getStringExtra("open")
         val openingTool = intent.getStringExtra("tool")
@@ -76,25 +89,50 @@ class MainActivity : ComponentActivity() {
                 var session by rememberSaveable { mutableIntStateOf(0) }
                 var settings by rememberSaveable { mutableStateOf(false) }
                 val path = open
-                if (path == null && settings) {
-                    SettingsScreen(onBack = { settings = false })
-                } else if (path == null) {
-                    ProjectsScreen(
-                        onOpen = { project, startTool ->
-                            session += 1
-                            tool = startTool
-                            open = project
-                        },
-                        onSettings = { settings = true },
-                    )
-                } else {
-                    EditorScreen(path, session, onClosed = {
-                        open = null
-                        tool = null
-                    }, startTool = tool)
+                // Which screen, as one value, so the change between two can be animated:
+                // a project opens by growing out of Home and closes by shrinking back into it.
+                val screen = Screen(if (path != null) 2 else if (settings) 1 else 0, path)
+                AnimatedContent(
+                    targetState = screen,
+                    transitionSpec = {
+                        when {
+                            targetState.kind == 2 ->
+                                (fadeIn(tween(320, delayMillis = 70)) + scaleIn(tween(420, easing = FastOutSlowInEasing), initialScale = 0.9f)) togetherWith
+                                    (fadeOut(tween(180)) + scaleOut(tween(300), targetScale = 1.06f))
+                            initialState.kind == 2 ->
+                                (fadeIn(tween(300, delayMillis = 60)) + scaleIn(tween(380, easing = FastOutSlowInEasing), initialScale = 1.06f)) togetherWith
+                                    (fadeOut(tween(160)) + scaleOut(tween(280), targetScale = 0.9f))
+                            targetState.kind == 1 ->
+                                (slideInHorizontally(tween(340, easing = FastOutSlowInEasing)) { it / 3 } + fadeIn(tween(280))) togetherWith
+                                    (slideOutHorizontally(tween(340)) { -it / 5 } + fadeOut(tween(200)))
+                            else ->
+                                (slideInHorizontally(tween(340, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(tween(280))) togetherWith
+                                    (slideOutHorizontally(tween(340)) { it / 3 } + fadeOut(tween(200)))
+                        }
+                    },
+                    label = "screen",
+                ) { shown ->
+                    when (shown.kind) {
+                        1 -> SettingsScreen(onBack = { settings = false })
+                        0 -> ProjectsScreen(
+                            onOpen = { project, startTool ->
+                                session += 1
+                                tool = startTool
+                                open = project
+                            },
+                            onSettings = { settings = true },
+                        )
+                        else -> EditorScreen(shown.path.orEmpty(), session, onClosed = {
+                            open = null
+                            tool = null
+                        }, startTool = tool)
+                    }
                 }
               }
             }
         }
     }
 }
+
+/** One of the app's three screens (0 Home, 1 Settings, 2 the editor, with its project's folder). */
+private data class Screen(val kind: Int, val path: String?)

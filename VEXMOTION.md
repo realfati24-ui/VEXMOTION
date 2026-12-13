@@ -242,15 +242,16 @@ applied-effect card in the catalogue sheet (next to the name and switch) and in 
 
 ## Phase 4 - Black & Red look from the design reference, 45 more effects, release workflow (2026-12-12)
 
-**Look.** A first pass of this phase used a navy-and-mint palette ("Aurora"); it was replaced when the v2.5
-design reference ("Black & Red Edition", five screens) arrived. `ui/theme/Theme.kt` carries the reference palette
-(Deep Black #0A0A0C, Obsidian #141416, Dark Charcoal #1F1F24, Vex Red #E51E2B, Neon Crimson #FF2B3C); token names
-are unchanged, so every screen follows. The gradient-rim modifier of the Aurora pass is gone again.
-`ProjectsScreen.kt` follows the reference Home: `StorageCard` (project count, disk used by the projects over the
-storage size from `StatFs`, red bar), a 112 dp red `CreateButton`, and recents as a two-column grid with a landscape
-thumbnail, the name, and "• duration". `Sheets.kt` (export) uses `ChoiceChip`s, rounded red buttons and a
-`CircularProgressIndicator` ring with the percentage. New strings: `vexHome.localProjects`, `vexHome.newProject`,
-`vexHome.newProjectHint` (en, id; other languages fall back to English).
+**Look.** `ui/theme/Theme.kt` has `VexPalette` and `VexPalettes` (Nova, Ember, Aurora, Sunset); `ConcatColors` reads
+`ConcatColors.palette`, a Compose state, so every screen redraws when Settings > Theme (`ThemeRow`) changes it; the pick
+is kept in SharedPreferences `app.concat.editor.theme` and loaded in `MainActivity.onCreate`. Capsule shapes and radii
+8-32 dp; one gradient (`ConcatColors.ember`, named for the first palette, now the palette's two ends) fills everything
+primary or chosen (`AccentButton`, `ChoiceChip`, `ToolButton`, the panel tick). Home is `ProjectsScreen.kt`: drifting
+`CreateButton`, `StorageCard`, capsule `SearchField`, poster `ProjectTile`s, floating `HomeNavBar`. Numbers are set on
+`RulerSlider`. Open/close effects: `AnimatedContent` between Home, Settings and the editor in `MainActivity`; `ToolPanel`
+rises and sinks; `Modifier.popIn` (`ui/components/Motion.kt`) on Home's pieces. A static `TextStyle` that bakes in a
+colour would not follow a palette change until the next start; none is known.
+None of the Kotlin has been compiled here.
 **Effect pictures and the effects sheet:** see `CHANGELOG.md`. Every picture package has a rendered preview
 (`pkg_<id>.webp`, 240 px) instead of a glyph, drawn by the compositor on Mesa's software Vulkan; `Catalogue.kt`'s
 `PackageTile` crops them to fill the tile. Camera 3D lost its frame (shader and knobs).
@@ -271,7 +272,7 @@ somebody has checked, which is not what a software adapter gives.
 `mobile.yml` with `sign: true`, checks the tag against `src/Cargo.toml`, and creates the GitHub Release with the APK,
 `SHA256SUMS.txt` and the matching section of `CHANGELOG.md`. Set the repository secrets `ANDROID_KEYSTORE` (base64),
 `ANDROID_KEYSTORE_PASSWORD` and optionally `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` first, or the APK keeps the
-key made for the run and will not update over an installed signed build. Version is 0.3.0 in `src/Cargo.toml` and
+key made for the run and will not update over an installed signed build. Version is 0.10.2 in `src/Cargo.toml` and
 `Cargo.lock`. This also supersedes the Phase 1 note that `release.yml` looked for `Concat-*` artifacts: that file
 no longer exists, and the new one reads `VEXMOTION-android-arm64`.
 
@@ -279,3 +280,14 @@ no longer exists, and the new one reads `VEXMOTION-android-arm64`.
 unbuilt, so a compile error is possible; the build log will show it. Things to check on a device: the storage bar
 (it reads `StatFs` on the projects folder), the thumbnail ratio of the recent grid, and the export ring while a
 real export runs.
+
+## Phase 5 - version 0.10.2: Alight Motion-style motion (2026-12-13)
+
+Keyframes with Bezier easing (`KeyframePanel`, `setKeyEase`), masks (`MaskPanel`), crop, animation in/out/loop and
+flip were already in the app. This phase adds **15 motion presets** with real motion blur
+(`scripts/make_motion_effects.py`, category Motion; GPU-checked and previewed on lavapipe), a **Blend** panel
+(`BlendPanel` in `ClipLook.kt`; write-only, since the clip's blend is not in the view the phone reads), and a
+**ruler redrawn after the reference** (`drawRuler` in `Timeline.kt`: green project bar, fine ticks, white playhead).
+Version 0.10.2 gives versionCode 16779778, above every earlier build. Not done: a vector-shape layer editor (the
+engine has `ShapeKind`; the phone only has shape masks), a graph editor for the easing curve beyond the presets
+the panel offers, and any camera or particle layer. None of the Kotlin has been compiled here.

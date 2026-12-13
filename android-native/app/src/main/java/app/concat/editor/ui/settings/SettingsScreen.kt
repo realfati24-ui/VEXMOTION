@@ -3,6 +3,15 @@
 
 package app.concat.editor.ui.settings
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import app.concat.editor.ui.theme.ConcatColors
+import app.concat.editor.ui.theme.Radii
+import app.concat.editor.ui.theme.VexPalettes
 import android.app.Application
 import android.content.ClipData
 import android.app.Activity
@@ -108,6 +117,8 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            item { Heading(stringResource(R.string.settings_theme)) }
+            item { ThemeRow() }
             item { Heading(stringResource(R.string.settings_language)) }
             item { LanguageRow() }
             item { Heading(stringResource(R.string.phoneSettings_captionsModels)) }
@@ -181,6 +192,32 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
 }
 
 /** The app's language: the phone's own, or one of the 27 Concat speaks. */
+/** The four palettes as swatches; picking one redraws the whole app at once and is kept. */
+@Composable
+private fun ThemeRow() {
+    val context = LocalContext.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (palette in VexPalettes.all) {
+            val chosen = ConcatColors.palette === palette
+            val shape = RoundedCornerShape(Radii.md)
+            Column(
+                Modifier.weight(1f).clip(shape).background(ConcatColors.launchRaised)
+                    .border(if (chosen) 2.dp else 1.dp, if (chosen) ConcatColors.accent else ConcatColors.line, shape)
+                    .clickable(role = Role.RadioButton) {
+                        ConcatColors.palette = palette
+                        VexPalettes.save(context, palette)
+                    }
+                    .padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(palette.gradStart, palette.gradEnd))))
+                Spacer(Modifier.height(6.dp))
+                Text(palette.label, color = ConcatColors.fg, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
 @Composable
 private fun LanguageRow() {
     val context = LocalContext.current

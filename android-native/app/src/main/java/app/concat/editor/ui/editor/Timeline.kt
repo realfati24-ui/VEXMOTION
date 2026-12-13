@@ -521,10 +521,10 @@ fun Timeline(
             }
         }
 
-        drawRuler(measurer, position, scale, centre)
+        drawRuler(measurer, position, scale, centre, view.clips.maxOfOrNull { it.start + it.duration } ?: 0.0)
 
-        // The playhead: a 2dp lime line with a knob that springs under a finger.
-        val head = ConcatColors.accent
+        // The playhead: a 2dp white line with a knob that springs under a finger.
+        val head = Color.White
         val knobY = RULER.toPx() - 7.dp.toPx()
         drawLine(head, Offset(centre, knobY), Offset(centre, size.height), strokeWidth = 2.dp.toPx())
         val radius = (5 + 2.5f * knob.value).dp.toPx()
@@ -654,33 +654,51 @@ private fun trimRange(view: ProjectView, clip: Clip, edge: String): Pair<Double,
 
 private fun ruleStyle() = TextStyle(color = ConcatColors.fgDim, fontSize = 9.sp, fontFamily = Inter, fontFeatureSettings = "tnum")
 
-/** Time along the top: a labelled tick every so often and dots between. */
-private fun DrawScope.drawRuler(measurer: TextMeasurer, position: Double, scale: Float, centre: Float) {
-    drawRect(ConcatColors.page, Offset.Zero, Size(size.width, RULER.toPx()))
-    val step = when {
+/**
+ * The scale along the top, as in Alight Motion: a thin green bar for the
+ * project's length, then a row of fine ticks with a taller, labelled tick
+ * every fifth one. The ticks keep their spacing as the timeline is pinched.
+ */
+private fun DrawScope.drawRuler(measurer: TextMeasurer, position: Double, scale: Float, centre: Float, total: Double) {
+    val base = RULER.toPx()
+    drawRect(ConcatColors.page, Offset.Zero, Size(size.width, base))
+    val major = when {
         scale > 90.dp.toPx() -> 1.0
         scale > 40.dp.toPx() -> 2.0
         scale > 15.dp.toPx() -> 5.0
         else -> 10.0
     }
-    val first = floor((position - centre / scale) / step) * step
-    val last = ceil((position + centre / scale) / step) * step
-    var tick = max(0.0, first)
+    val minor = major / 5.0
+    // The project's length: green from its start to its end, wherever they are on screen.
+    val barLeft = max(centre + ((0.0 - position) * scale).toFloat(), 0f)
+    val barRight = min(centre + ((total - position) * scale).toFloat(), size.width)
+    if (barRight > barLeft) {
+        drawRoundRect(ConcatColors.green, Offset(barLeft, 1.dp.toPx()), Size(barRight - barLeft, 3.dp.toPx()), CornerRadius(1.5.dp.toPx()))
+    }
     val label = ruleStyle()
-    val mid = 8.dp.toPx()
-    while (tick <= last) {
+    var index = floor((position - centre / scale) / minor).toLong().coerceAtLeast(0L)
+    val last = ceil((position + centre / scale) / minor).toLong()
+    while (index <= last) {
+        val tick = index * minor
         val at = centre + ((tick - position) * scale).toFloat()
-        val seconds = tick.toLong()
-        // Measured first and drawn only where it fits: drawText given a place
-        // past the right edge asks for a negative width and throws.
-        val text = measurer.measure("%02d:%02d".format(seconds / 60, seconds % 60), label)
-        val x = at - text.size.width / 2f
-        if (x >= 0f && x + text.size.width <= size.width && abs(at - centre) > text.size.width / 2f + 2.dp.toPx()) {
-            drawText(text, topLeft = Offset(x, mid - text.size.height / 2f))
+        val isMajor = index % 5L == 0L
+        drawLine(
+            color = if (isMajor) ConcatColors.fgMuted else ConcatColors.lineStrong,
+            start = Offset(at, base - (if (isMajor) 11.dp.toPx() else 6.dp.toPx())),
+            end = Offset(at, base),
+            strokeWidth = (if (isMajor) 1.5.dp else 1.dp).toPx(),
+        )
+        if (isMajor) {
+            val seconds = tick.toLong()
+            // Measured first and drawn only where it fits: drawText given a place
+            // past the right edge asks for a negative width and throws.
+            val text = measurer.measure("%02d:%02d".format(seconds / 60, seconds % 60), label)
+            val x = at - text.size.width / 2f
+            if (x >= 0f && x + text.size.width <= size.width && abs(at - centre) > text.size.width / 2f + 2.dp.toPx()) {
+                drawText(text, topLeft = Offset(x, 5.dp.toPx()))
+            }
         }
-        val half = centre + ((tick + step / 2 - position) * scale).toFloat()
-        if (half in 0f..size.width) drawCircle(ConcatColors.fgDim, 1.2.dp.toPx(), Offset(half, mid))
-        tick += step
+        index++
     }
 }
 

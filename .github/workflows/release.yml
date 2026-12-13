@@ -2,7 +2,7 @@ name: Release
 
 # Publishes a VEXMOTION release.
 #
-#   git tag v0.3.0 && git push origin v0.3.0
+#   git tag v0.10.2 && git push origin v0.10.2
 #
 # or run it by hand from the Actions tab and type the tag. The version in
 # src/Cargo.toml must be the tag without its "v" (the workflow stops if not).
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The tag to release, for example v0.3.0
+        description: The tag to release, for example v0.10.2
         type: string
         required: true
 

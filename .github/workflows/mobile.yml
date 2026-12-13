@@ -327,14 +327,6 @@ jobs:
           cp "$built" "symbols/libconcat_mobile-$VERSION-$TARGET.so"
           echo "BuildId $(id_of "$built")"
           ls -l symbols "$packed"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.ship
-        with:
-          name: symbols-concat-${{ steps.version.outputs.version }}-${{ matrix.target }}
-          path: symbols/*
-          retention-days: 90
-          if-no-files-found: error
-
       # A phone with 16 KB pages loads none of a library aligned to less,
       # and the build would not say so.
       - name: Every library is aligned for 16 KB pages
@@ -366,22 +358,11 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          # release.yml still publishes Concat-* only; the emulator's APK is
-          # named so it never is.
+          # The arm64 APK is the one release.yml publishes. The emulator's x86_64
+          # APK is only handed to the smoke job below, so it is dropped after a day.
           name: ${{ matrix.ship && 'VEXMOTION-android-arm64' || 'smoke-apk-android-x86_64' }}
           path: stage/*
-          if-no-files-found: error
-
-      # The engine's library and Kotlin bindings, so the app can be worked
-      # on with Gradle alone on a machine too slow to build the engine for
-      # a phone (android-native/README.md). Not "Concat-*": never published.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.ship
-        with:
-          name: concat-native-android-arm64
-          path: |
-            android-native/app/src/main/jniLibs/arm64-v8a/*.so
-            android-native/app/src/main/java/uniffi/**
+          retention-days: ${{ matrix.ship && 90 || 1 }}
           if-no-files-found: error
 
   # The x86_64 APK the job above built from the same source, installed and
@@ -454,9 +435,9 @@ jobs:
             scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/VEXMOTION-*.apk
             scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export src/crates/concat-media/fixtures/picture-starts-late.mov apk/VEXMOTION-*.apk
 
-      # The log, the screenshot and the rest, pass or fail.
+      # The log, the screenshot and the rest, kept only when the smoke test fails.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: failure()
         timeout-minutes: 10
         with:
           name: smoke-android-api${{ matrix.api }}

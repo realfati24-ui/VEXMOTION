@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "concat.vx-glitch-jump"
+name = "Glitch Jump"
+kind = "effect"
+category = "Motion"
+order = 314
+description = "The picture jumps out of place for a beat, then snaps back."
+
+[[param]]
+key = "amount"
+label = "Jump"
+unit = "%"
+min = 0
+max = 25
+step = 0.5
+default = 8
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0.2
+max = 4
+step = 0.1
+default = 1
+animate = true
+
+[[param]]
+key = "chance"
+label = "Often"
+unit = "%"
+min = 5
+max = 100
+step = 1
+default = 45
+
+[[param]]
+key = "blur"
+label = "Motion blur"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.28
+params = { blur = 55, chance = 100 }

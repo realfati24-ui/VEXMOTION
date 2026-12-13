@@ -44,6 +44,11 @@ import app.concat.editor.concat
 import app.concat.editor.ui.Palette
 import app.concat.editor.ui.components.ToolPanel
 import app.concat.editor.ui.theme.ConcatColors
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import app.concat.editor.ui.components.RulerSlider
+import app.concat.editor.ui.theme.Radii
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -192,7 +197,7 @@ fun SpeechSheet(speech: SpeechViewModel, editor: EditorViewModel, onDismiss: () 
                 Spacer(Modifier.weight(1f))
                 Text("%.2fx".format(ui.speed), color = Palette.accent, fontSize = 12.sp)
             }
-            Slider(value = ui.speed, onValueChange = speech::setSpeed, valueRange = 0.5f..2f, steps = 5)
+            RulerSlider(value = ui.speed, onValueChange = speech::setSpeed, range = 0.5f..2f, step = 0.25f, modifier = Modifier.clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchRaised))
             if (ui.running) {
                 JobProgress(ui.stage, ui.fraction)
                 OutlinedButton(onClick = speech::cancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }

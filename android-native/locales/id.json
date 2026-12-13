@@ -1,5 +1,12 @@
 {
   "_": {
+  "blend.add": "Tambah",
+  "blend.darken": "Lebih gelap",
+  "blend.lighten": "Lebih terang",
+  "blend.multiply": "Multiply",
+  "blend.normal": "Normal",
+  "blend.screen": "Screen",
+  "blend.title": "Campuran",
     "name": "Bahasa Indonesia"
   },
   "beats.bpm": "{0} BPM",

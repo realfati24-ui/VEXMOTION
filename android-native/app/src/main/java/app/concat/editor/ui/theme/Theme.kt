@@ -3,6 +3,10 @@
 
 package app.concat.editor.ui.theme
 
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
@@ -14,6 +18,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -25,50 +30,129 @@ import app.concat.editor.R
 import app.concat.editor.api.ClipKind
 
 /*
- * VEXMOTION "Black & Red": the palette of the v2.5 design reference. Deep
- * Black (#0A0A0C) behind everything, Obsidian (#141416) panels, Dark
- * Charcoal (#1F1F24) raised surfaces, Vex Red (#E51E2B) for primary
- * actions and Neon Crimson (#FF2B3C) for the accent: selection, the
- * playhead, the slider fill. The tokens keep the names Concat's screens
- * already read (ConcatColors, ConcatTheme) so every screen follows without
- * being rewritten. Red is the one accent; no pink, no purple.
+ * VEXMOTION colours: four palettes, picked in Settings, one set of names. A
+ * palette is a handful of colours (surfaces, text, the accent, and the two
+ * ends of the gradient that fills everything chosen, pressed or primary);
+ * ConcatColors reads whichever is in use, and because the choice is Compose
+ * state every screen redraws the moment it changes. The tokens keep the
+ * names Concat's screens already read (ConcatColors, ConcatTheme).
+ *
+ *  - Nova: ink-indigo with a violet-to-cyan gradient (the default)
+ *  - Ember: ink-black with the reference's red, into orange
+ *  - Aurora: midnight navy with mint into sky blue
+ *  - Sunset: warm black with rose into amber
  */
+class VexPalette(
+    val id: String,
+    val label: String,
+    val page: Color,
+    val panel: Color,
+    val raised: Color,
+    val field: Color,
+    val fieldActive: Color,
+    val well: Color,
+    val line: Color,
+    val lineStrong: Color,
+    val fg: Color,
+    val fgMuted: Color,
+    val fgDim: Color,
+    val accent: Color,
+    val accentHover: Color,
+    val gradStart: Color,
+    val gradEnd: Color,
+    val onAccent: Color,
+)
 
-/** Surfaces, text, accent and status. */
+object VexPalettes {
+    val Nova = VexPalette(
+        "nova", "Nova",
+        page = Color(0xFF06060F), panel = Color(0xFF0F0F1C), raised = Color(0xFF181828), field = Color(0xFF222238),
+        fieldActive = Color(0xFF2E2E4A), well = Color(0xFF0A0A14), line = Color(0xFF2A2A42), lineStrong = Color(0xFF3E3E5E),
+        fg = Color(0xFFF4F4FB), fgMuted = Color(0xFFA5A5C0), fgDim = Color(0xFF8686A3),
+        accent = Color(0xFF8B7BFF), accentHover = Color(0xFFAB9FFF), gradStart = Color(0xFF7C5CFF), gradEnd = Color(0xFF22D3EE),
+        onAccent = Color(0xFFFFFFFF),
+    )
+    val Ember = VexPalette(
+        "ember", "Ember",
+        page = Color(0xFF0B0A0E), panel = Color(0xFF15131A), raised = Color(0xFF1F1C27), field = Color(0xFF2A2634),
+        fieldActive = Color(0xFF363245), well = Color(0xFF100E14), line = Color(0xFF2D2937), lineStrong = Color(0xFF433E52),
+        fg = Color(0xFFF7F5FA), fgMuted = Color(0xFFA9A3B8), fgDim = Color(0xFF8A8499),
+        accent = Color(0xFFFF4E5F), accentHover = Color(0xFFFF7683), gradStart = Color(0xFFFF3D54), gradEnd = Color(0xFFFF8A3D),
+        onAccent = Color(0xFFFFFFFF),
+    )
+    val Aurora = VexPalette(
+        "aurora", "Aurora",
+        page = Color(0xFF060A12), panel = Color(0xFF0C1424), raised = Color(0xFF131D33), field = Color(0xFF1A2640),
+        fieldActive = Color(0xFF243456), well = Color(0xFF0A101D), line = Color(0xFF22304D), lineStrong = Color(0xFF35476B),
+        fg = Color(0xFFEAF2FF), fgMuted = Color(0xFF93A4C2), fgDim = Color(0xFF7487A8),
+        accent = Color(0xFF3DF2C8), accentHover = Color(0xFF7AF7DB), gradStart = Color(0xFF3DF2C8), gradEnd = Color(0xFF4FA8FF),
+        onAccent = Color(0xFF04120F),
+    )
+    val Sunset = VexPalette(
+        "sunset", "Sunset",
+        page = Color(0xFF0E0A0C), panel = Color(0xFF1A1215), raised = Color(0xFF251A1E), field = Color(0xFF322329),
+        fieldActive = Color(0xFF41303A), well = Color(0xFF130D10), line = Color(0xFF3A2A31), lineStrong = Color(0xFF52404A),
+        fg = Color(0xFFFBF3F5), fgMuted = Color(0xFFB5A3AA), fgDim = Color(0xFF94828A),
+        accent = Color(0xFFFF6B8B), accentHover = Color(0xFFFF8FA8), gradStart = Color(0xFFFF4D8D), gradEnd = Color(0xFFFFB347),
+        onAccent = Color(0xFFFFFFFF),
+    )
+    val all = listOf(Nova, Ember, Aurora, Sunset)
+
+    private const val PREFS = "app.concat.editor.theme"
+
+    fun byId(id: String?): VexPalette = all.firstOrNull { it.id == id } ?: Nova
+
+    /** The palette picked in Settings, Nova until one is. */
+    fun load(context: Context): VexPalette =
+        byId(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("palette", null))
+
+    fun save(context: Context, palette: VexPalette) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("palette", palette.id).apply()
+    }
+}
+
+/** Surfaces, text, accent and status, in the palette in use. */
 object ConcatColors {
-    // Surfaces, darkest to lightest: Deep Black, Obsidian, Dark Charcoal, field.
-    val page = Color(0xFF0A0A0C)
-    val launchPanel = Color(0xFF141416)
-    val launchRaised = Color(0xFF1F1F24)
-    val launchField = Color(0xFF26262C)
-    val fieldActive = Color(0xFF303036)
-    val panel = Color(0xFF141416)
-    val raised = Color(0xFF1F1F24)
-    val well = Color(0xFF0F0F11)
-    /** Hairlines. */
-    val line = Color(0xFF2A2A30)
-    val lineStrong = Color(0xFF3C3C44)
+    /** The palette in use; setting it redraws every screen that reads a colour. */
+    var palette by mutableStateOf(VexPalettes.Nova)
 
-    val fg = Color(0xFFF5F5F7)
-    val fgMuted = Color(0xFFA1A1AA)
-    /** Hints and captions; keeps 4.5:1 on the page colour. */
-    val fgDim = Color(0xFF7E7E88)
+    // Surfaces, darkest to lightest: page, panel, raised, field.
+    val page: Color get() = palette.page
+    val launchPanel: Color get() = palette.panel
+    val launchRaised: Color get() = palette.raised
+    val launchField: Color get() = palette.field
+    val fieldActive: Color get() = palette.fieldActive
+    val panel: Color get() = palette.panel
+    val raised: Color get() = palette.raised
+    val well: Color get() = palette.well
+    /** Hairlines. */
+    val line: Color get() = palette.line
+    val lineStrong: Color get() = palette.lineStrong
+
+    val fg: Color get() = palette.fg
+    val fgMuted: Color get() = palette.fgMuted
+    val fgDim: Color get() = palette.fgDim
     val fgHot = Color(0xFFFFFFFF)
 
-    /** Neon Crimson: icons, text, selection, the playhead. */
-    val accent = Color(0xFFFF2B3C)
-    val accentHover = Color(0xFFFF5563)
-    val accentSoft = Color(0x33FF2B3C)
+    /** Icons, text and selection. */
+    val accent: Color get() = palette.accent
+    val accentHover: Color get() = palette.accentHover
+    val accentSoft: Color get() = palette.accent.copy(alpha = 0.2f)
     /** Ink on an accent fill. */
-    val onAccent = Color(0xFFFFFFFF)
-    /** Vex Red: the fill of a primary button, with [onPrimary] on it. */
-    val primary = Color(0xFFE51E2B)
-    val primaryPressed = Color(0xFFB8151F)
-    val onPrimary = Color(0xFFFFFFFF)
+    val onAccent: Color get() = palette.onAccent
+    /** A solid primary fill, with [onPrimary] on it, where a gradient will not do. */
+    val primary: Color get() = palette.gradStart
+    val primaryPressed: Color get() = palette.gradStart.let { Color(it.red * 0.8f, it.green * 0.8f, it.blue * 0.8f) }
+    val onPrimary: Color get() = palette.onAccent
 
-    val green = Color(0xFF30D158)
+    /** The gradient's two ends, and the gradient itself, left to right: the fill of every primary or chosen thing. */
+    val emberStart: Color get() = palette.gradStart
+    val emberEnd: Color get() = palette.gradEnd
+    val ember: Brush get() = Brush.horizontalGradient(listOf(palette.gradStart, palette.gradEnd))
+
+    val green = Color(0xFF4ADE80)
     val warn = Color(0xFFFFB340)
-    val danger = Color(0xFFFF453A)
+    val danger = Color(0xFFFF5A6E)
     val meterLow = Color(0xFF34C759)
     val meterMid = Color(0xFFFFD60A)
     val meterHigh = Color(0xFFFF453A)
@@ -141,11 +225,11 @@ object Spacing {
 
 /** Corner radii. */
 object Radii {
-    val xs = 4.dp
-    val sm = 8.dp
-    val md = 12.dp
-    val lg = 16.dp
-    val xl = 22.dp
+    val xs = 8.dp
+    val sm = 12.dp
+    val md = 18.dp
+    val lg = 24.dp
+    val xl = 32.dp
 }
 
 /** The editor's fixed measurements. */

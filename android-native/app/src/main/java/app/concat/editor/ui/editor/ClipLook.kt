@@ -245,3 +245,32 @@ fun AnimationPanel(clip: Clip, onApply: (JSONObject) -> Unit, onClose: () -> Uni
         }
     }
 }
+
+/** The names of the blend modes the engine knows, in the order they are offered. */
+private val BLEND_MODES = listOf("normal", "multiply", "screen", "add", "lighten", "darken")
+
+private fun blendLabel(name: String): Int = when (name) {
+    "multiply" -> R.string.blend_multiply
+    "screen" -> R.string.blend_screen
+    "add" -> R.string.blend_add
+    "lighten" -> R.string.blend_lighten
+    "darken" -> R.string.blend_darken
+    else -> R.string.blend_normal
+}
+
+/**
+ * How the picture's colour meets what is beneath it (`blend` in the clip
+ * patch): over it, multiplied, screened, added, the lighter or the darker.
+ * The clip's own mode is not reported back to the phone, so the panel opens
+ * on Normal and shows the last one picked while it is open.
+ */
+@Composable
+fun BlendPanel(clip: Clip, onApply: (JSONObject) -> Unit, onClose: () -> Unit) {
+    var picked by remember(clip.id) { mutableStateOf("normal") }
+    ToolPanel(stringResource(R.string.blend_title), onClose = onClose, onConfirm = onClose) {
+        Chips(BLEND_MODES, picked, { name -> stringResource(blendLabel(name)) }) { name ->
+            picked = name
+            onApply(JSONObject().put("blend", name))
+        }
+    }
+}
