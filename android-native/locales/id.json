@@ -1,12 +1,5 @@
 {
   "_": {
-  "blend.add": "Tambah",
-  "blend.darken": "Lebih gelap",
-  "blend.lighten": "Lebih terang",
-  "blend.multiply": "Multiply",
-  "blend.normal": "Normal",
-  "blend.screen": "Screen",
-  "blend.title": "Campuran",
     "name": "Bahasa Indonesia"
   },
   "beats.bpm": "{0} BPM",
@@ -23,6 +16,13 @@
   "beats.offNote": "Menemukan ketukan lagu, menandainya di klip, dan membuat potongan menempel padanya.",
   "beats.tempoLabel": "Tempo",
   "beats.title": "Ketukan",
+  "blend.add": "Tambah",
+  "blend.darken": "Lebih gelap",
+  "blend.lighten": "Lebih terang",
+  "blend.multiply": "Multiply",
+  "blend.normal": "Normal",
+  "blend.screen": "Screen",
+  "blend.title": "Campuran",
   "camera.title": "Kamera 3D",
   "captionStyle.box": "Kotak",
   "captionStyle.classic": "Klasik",

@@ -1,12 +1,5 @@
 {
   "_": {
-  "blend.add": "Add",
-  "blend.darken": "Darken",
-  "blend.lighten": "Lighten",
-  "blend.multiply": "Multiply",
-  "blend.normal": "Normal",
-  "blend.screen": "Screen",
-  "blend.title": "Blend",
     "name": "English"
   },
   "beats.bpm": "{0} BPM",
@@ -23,6 +16,13 @@
   "beats.offNote": "Finds the song's beats, marks them on its clip, and lets cuts snap to them.",
   "beats.tempoLabel": "Tempo",
   "beats.title": "Beats",
+  "blend.add": "Add",
+  "blend.darken": "Darken",
+  "blend.lighten": "Lighten",
+  "blend.multiply": "Multiply",
+  "blend.normal": "Normal",
+  "blend.screen": "Screen",
+  "blend.title": "Blend",
   "camera.title": "Camera 3D",
   "captionStyle.box": "Box",
   "captionStyle.classic": "Classic",
