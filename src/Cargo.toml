@@ -1,25 +1,11 @@
 [workspace]
 resolver = "3"
-members = [
-    "crates/vexmotion-api",
-    "crates/vexmotion-core",
-    "crates/vexmotion-doc",
-    "crates/vexmotion-effects",
-    "crates/vexmotion-export",
-    "crates/vexmotion-host",
-    "crates/vexmotion-import",
-    "crates/vexmotion-infer",
-    "crates/vexmotion-log",
-    "crates/vexmotion-media",
-    "crates/vexmotion-mobile",
-    "crates/vexmotion-render",
-    "crates/vexmotion-sched",
-    "crates/vexmotion-speech",
-    "crates/vexmotion-stretch",
-    "crates/vexmotion-text",
-    "crates/vexmotion-vision",
-    "crates/vexmotion-worker"
-]
+members = ["crates/*"]
+# The crates were renamed concat-* -> vexmotion-*. A stale crates/concat-*
+# folder left in a checkout (concat-api, concat-core, ...) still matches the
+# glob above and breaks `cargo metadata` with "dependency.concat-core was not
+# found in workspace.dependencies". Keep them out of the workspace.
+exclude = ["crates/concat-*"]
 
 [workspace.package]
 version = "0.10.2"
