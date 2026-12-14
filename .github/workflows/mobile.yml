@@ -143,6 +143,10 @@ jobs:
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           targets: ${{ matrix.target }}
+      # Catch a stale Concat checkout or an incomplete Cargo workspace before
+      # downloading FFmpeg/Android dependencies and starting the long build.
+      - name: Validate VEXMOTION Rust workspace
+        run: scripts/ci/validate-rust-workspace.sh
       - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
         with:
           tool: cargo-ndk
