@@ -11,10 +11,8 @@ if [[ ! -f "$MANIFEST" ]]; then
 fi
 
 cd "$ROOT/src"
-if grep -RIl --include='Cargo.toml' 'name = "concat-\|concat-core\|concat-api' crates 2>/dev/null | grep -q .; then
-  echo "::error::Stale Concat crate manifests detected. This workflow requires the VEXMOTION 0.10.2 source tree."
-  exit 1
-fi
+# Workspace membership is explicit in src/Cargo.toml. Legacy Concat folders
+# may remain in an incremental checkout, but are not Cargo workspace members.
 
 cargo metadata --format-version 1 --no-deps > "$RUNNER_TEMP/vexmotion-cargo-metadata.json"
 python3 - "$RUNNER_TEMP/vexmotion-cargo-metadata.json" <<'PYTHON'

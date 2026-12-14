@@ -1,6 +1,25 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = [
+    "crates/vexmotion-api",
+    "crates/vexmotion-core",
+    "crates/vexmotion-doc",
+    "crates/vexmotion-effects",
+    "crates/vexmotion-export",
+    "crates/vexmotion-host",
+    "crates/vexmotion-import",
+    "crates/vexmotion-infer",
+    "crates/vexmotion-log",
+    "crates/vexmotion-media",
+    "crates/vexmotion-mobile",
+    "crates/vexmotion-render",
+    "crates/vexmotion-sched",
+    "crates/vexmotion-speech",
+    "crates/vexmotion-stretch",
+    "crates/vexmotion-text",
+    "crates/vexmotion-vision",
+    "crates/vexmotion-worker"
+]
 
 [workspace.package]
 version = "0.10.2"
