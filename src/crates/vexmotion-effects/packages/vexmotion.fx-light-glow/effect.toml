@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-light-glow"
+name = "Light Glow"
+kind = "effect"
+category = "Glow & Light"
+order = 542
+description = "A warm, coloured glow around the bright parts."
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 0
+max = 30
+step = 0.5
+default = 8
+animate = true
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 45
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { power = 50, threshold = 60 }

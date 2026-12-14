@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-chroma-key"
+name = "Chroma Key"
+kind = "effect"
+category = "Key & Matte"
+order = 537
+description = "Takes out a colour, such as a green or blue screen."
+
+[[param]]
+key = "hue"
+label = "Key hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "range"
+label = "Range"
+unit = "°"
+min = 1
+max = 90
+step = 0.5
+default = 35
+animate = true
+
+[[param]]
+key = "soft"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "spill"
+label = "Spill removal"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { hue = 30, range = 40 }

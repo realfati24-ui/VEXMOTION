@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Jareer Abdullah
 #
-# Names the frames of a phone's hang or crash that stand in Concat's own
+# Names the frames of a phone's hang or crash that stand in VEXMOTION's own
 # library, by function: CI's phone build is linked without line tables, so
 # a frame inlined into another is named as the function it was inlined into.
 #
 #   symbolize-android.sh LIBRARY [TRACE]
 #
-# LIBRARY is the unstripped libconcat_mobile.so (libconcat_android.so before
+# LIBRARY is the unstripped libvexmotion_mobile.so (libvexmotion_android.so before
 # 0.2.13) of the build the trace
-# came from: the "symbols-concat-<version>-<target>" artifact of that
-# build's "Build for phones" run (kept 90 days). TRACE is a Concat log, an
+# came from: the "symbols-vexmotion-<version>-<target>" artifact of that
+# build's "Build for phones" run (kept 90 days). TRACE is a VEXMOTION log, an
 # ANR dump or a tombstone, or standard input when it is left out. Every
 # line naming the engine library with a "pc" is read, and the offset after
 # "pc" is looked up in LIBRARY.
@@ -45,9 +45,9 @@ symbolizer=$(tool llvm-symbolizer)
 readelf=$(tool llvm-readelf)
 
 text=$(cat "$trace")
-ours=$(printf '%s\n' "$text" | grep -E 'libconcat_(mobile|android)\.so' | grep -E '(^|[^[:alnum:]])pc [0-9a-fA-F]+' || true)
+ours=$(printf '%s\n' "$text" | grep -E 'libvexmotion_(mobile|android)\.so' | grep -E '(^|[^[:alnum:]])pc [0-9a-fA-F]+' || true)
 if [ -z "$ours" ]; then
-  echo "no frame in libconcat_mobile.so (or libconcat_android.so) in the trace" >&2
+  echo "no frame in libvexmotion_mobile.so (or libvexmotion_android.so) in the trace" >&2
   exit 1
 fi
 
@@ -62,7 +62,7 @@ fi
 # thread's block opens with its quoted name.
 printf '%s\n' "$text" | awk '
   /^[[:space:]]*"/ { sub(/^[[:space:]]+/, ""); thread = $0; next }
-  /libconcat_(mobile|android)\.so/ && match($0, /(^|[^[:alnum:]])pc [0-9a-fA-F]+/) {
+  /libvexmotion_(mobile|android)\.so/ && match($0, /(^|[^[:alnum:]])pc [0-9a-fA-F]+/) {
     pc = substr($0, RSTART, RLENGTH); sub(/.*pc /, "", pc)
     frame = "#?"; if (match($0, /#[0-9]+ pc/)) { frame = substr($0, RSTART, RLENGTH - 3) }
     if (thread != shown) { print "T " thread; shown = thread }

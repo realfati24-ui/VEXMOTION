@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-brightness-contrast"
+name = "Brightness / Contrast"
+kind = "effect"
+category = "Color Correct"
+order = 513
+description = "Lightens or darkens, and widens or narrows the range."
+
+[[param]]
+key = "brightness"
+label = "Brightness"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 15
+animate = true
+
+[[param]]
+key = "contrast"
+label = "Contrast"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 20
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { brightness = 20, contrast = 45 }

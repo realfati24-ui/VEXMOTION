@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-halftone-dots"
+name = "Halftone Dots"
+kind = "effect"
+category = "Stylize"
+order = 613
+description = "The picture printed as a grid of dots."
+
+[[param]]
+key = "size"
+label = "Dot size"
+unit = "px"
+min = 3
+max = 60
+step = 1
+default = 12
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = 0
+max = 90
+step = 0.5
+default = 45
+animate = true
+
+[[param]]
+key = "colour"
+label = "Colour"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

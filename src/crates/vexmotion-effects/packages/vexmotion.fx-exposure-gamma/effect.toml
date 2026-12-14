@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-exposure-gamma"
+name = "Exposure / Gamma"
+kind = "effect"
+category = "Color Correct"
+order = 514
+description = "Exposure in stops, and the mid-tones' gamma."
+
+[[param]]
+key = "exposure"
+label = "Exposure"
+unit = "EV"
+min = -4
+max = 4
+step = 0.05
+default = 0.5
+animate = true
+
+[[param]]
+key = "gamma"
+label = "Gamma"
+min = 0.2
+max = 3
+step = 0.05
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { exposure = 1, gamma = 1.4 }

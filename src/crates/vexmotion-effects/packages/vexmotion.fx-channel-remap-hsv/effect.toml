@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-channel-remap-hsv"
+name = "Channel Remap (HSV)"
+kind = "effect"
+category = "Color Correct"
+order = 529
+description = "Takes hue, saturation and value from any of the three."
+
+[[param]]
+key = "hue"
+label = "Hue from"
+type = "enum"
+values = [0, 1, 2, 3, 4]
+labels = ["Hue", "Saturation", "Value", "Zero", "One"]
+min = 0
+max = 4
+default = 1
+
+[[param]]
+key = "sat"
+label = "Saturation from"
+type = "enum"
+values = [0, 1, 2, 3, 4]
+labels = ["Hue", "Saturation", "Value", "Zero", "One"]
+min = 0
+max = 4
+default = 2
+
+[[param]]
+key = "val"
+label = "Value from"
+type = "enum"
+values = [0, 1, 2, 3, 4]
+labels = ["Hue", "Saturation", "Value", "Zero", "One"]
+min = 0
+max = 4
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.vx-zoom-whip"
+name = "Zoom Whip"
+kind = "effect"
+category = "Motion"
+order = 313
+description = "A burst of zoom on every beat that falls back to rest, streaked by motion blur."
+
+[[param]]
+key = "amount"
+label = "Burst"
+unit = "%"
+min = 0
+max = 80
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "bpm"
+label = "Beats per min"
+min = 30
+max = 240
+step = 1
+default = 100
+
+[[param]]
+key = "decay"
+label = "Settle"
+min = 1
+max = 12
+step = 0.5
+default = 5
+animate = true
+
+[[param]]
+key = "blur"
+label = "Motion blur"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.04
+params = { blur = 90 }

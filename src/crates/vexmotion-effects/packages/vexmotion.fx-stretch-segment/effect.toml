@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-stretch-segment"
+name = "Stretch Segment"
+kind = "effect"
+category = "Distort"
+order = 578
+description = "Stretches a band of the picture and leaves the rest."
+
+[[param]]
+key = "band_start"
+label = "Band start"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 35
+animate = true
+
+[[param]]
+key = "band_end"
+label = "Band end"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+animate = true
+
+[[param]]
+key = "amount"
+label = "Stretch"
+unit = "%"
+min = 100
+max = 600
+step = 1
+default = 300
+animate = true
+
+[[param]]
+key = "axis"
+label = "Axis"
+type = "enum"
+values = [0, 1]
+labels = ["Horizontal", "Vertical"]
+min = 0
+max = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { amount = 400 }

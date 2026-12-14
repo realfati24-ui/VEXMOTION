@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-unsharp-mask"
+name = "Unsharp Mask"
+kind = "effect"
+category = "Blur"
+order = 512
+description = "Sharpens only where the detail is strong enough."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 0
+max = 3
+step = 0.05
+default = 0.5
+animate = true
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 0
+max = 50
+step = 0.5
+default = 4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { amount = 250 }

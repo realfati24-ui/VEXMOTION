@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-highlights-shadows"
+name = "Highlights and Shadows"
+kind = "effect"
+category = "Color Correct"
+order = 515
+description = "Pulls the brightest parts down and the darkest up, or the reverse."
+
+[[param]]
+key = "shadows"
+label = "Shadows"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "highlights"
+label = "Highlights"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = -30
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { shadows = 80, highlights = -60 }

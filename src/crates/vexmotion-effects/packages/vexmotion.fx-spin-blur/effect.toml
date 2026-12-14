@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-spin-blur"
+name = "Spin Blur"
+kind = "effect"
+category = "Blur"
+order = 505
+description = "Spins the picture around a point as it blurs."
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = 0
+max = 90
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "cx"
+label = "Centre X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "cy"
+label = "Centre Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { angle = 30 }

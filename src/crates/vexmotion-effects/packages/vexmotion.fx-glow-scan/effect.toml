@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-glow-scan"
+name = "Glow Scan"
+kind = "effect"
+category = "Glow & Light"
+order = 546
+description = "A band of light sweeps across the picture."
+
+[[param]]
+key = "width"
+label = "Width"
+unit = "%"
+min = 1
+max = 50
+step = 0.5
+default = 12
+animate = true
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 150
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 20
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 4
+step = 0.05
+default = 0.6
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.7

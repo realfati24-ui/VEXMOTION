@@ -1,6 +1,6 @@
 name: Build for phones
 
-# Builds Concat for Android and uploads the app, named like the desktop
+# Builds VEXMOTION for Android and uploads the app, named like the desktop
 # bundles from build-app.yml:
 #
 #   Android  arm64  -> VEXMOTION-<version>-android-arm64.apk
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     # The app is android-native/: Kotlin and Jetpack Compose over the engine
-    # (crates/concat-mobile) through UniFFI. Gradle's release APK, signed
+    # (crates/vexmotion-mobile) through UniFFI. Gradle's release APK, signed
     # with the debug key Gradle makes, then over again with the repository's
     # key on a release.
     env:
@@ -133,7 +133,7 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' src/Cargo.toml | head -1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building Concat $version for ${{ matrix.target }}"
+          echo "Building VEXMOTION $version for ${{ matrix.target }}"
       # The toolchain src/rust-toolchain.toml pins, installed by name, with
       # the phone's standard library.
       - name: The pinned toolchain
@@ -293,7 +293,7 @@ jobs:
       # what a trace's offsets are looked up in, by the BuildId the trace
       # names, which the APK's copy shares. The APK's own copy is checked
       # for having no debug sections, so they never make the download
-      # larger. Not "Concat-*", so a release never publishes it.
+      # larger. Not "VEXMOTION-*", so a release never publishes it.
       - name: Keep the engine's symbols
         if: matrix.ship
         env:
@@ -303,11 +303,11 @@ jobs:
           set -euo pipefail
           eval "$(src/scripts/mobile-env.sh "$TARGET")"
           readelf=$(find "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt" -path '*/bin/llvm-readelf' | head -1)
-          built=src/target/$TARGET/release/libconcat_mobile.so
-          packed=$RUNNER_TEMP/packed-libconcat_mobile.so
-          unzip -p "$APK" 'lib/${{ matrix.android_abi }}/libconcat_mobile.so' > "$packed"
+          built=src/target/$TARGET/release/libvexmotion_mobile.so
+          packed=$RUNNER_TEMP/packed-libvexmotion_mobile.so
+          unzip -p "$APK" 'lib/${{ matrix.android_abi }}/libvexmotion_mobile.so' > "$packed"
           if "$readelf" -S --wide "$packed" | grep -q '\.debug_'; then
-            echo "::error::the APK's libconcat_mobile.so carries debug sections; it would ship larger"
+            echo "::error::the APK's libvexmotion_mobile.so carries debug sections; it would ship larger"
             exit 1
           fi
           if ! "$readelf" -S --wide "$built" | grep -q '\.symtab'; then
@@ -324,7 +324,7 @@ jobs:
             exit 1
           fi
           mkdir symbols
-          cp "$built" "symbols/libconcat_mobile-$VERSION-$TARGET.so"
+          cp "$built" "symbols/libvexmotion_mobile-$VERSION-$TARGET.so"
           echo "BuildId $(id_of "$built")"
           ls -l symbols "$packed"
       # A phone with 16 KB pages loads none of a library aligned to less,
@@ -385,7 +385,7 @@ jobs:
           ref: ${{ inputs.ref }}
           sparse-checkout: |
             scripts/ci
-            src/crates/concat-media/fixtures
+            src/crates/vexmotion-media/fixtures
       # A zip uploaded through GitHub's web page or unpacked on Windows loses the
       # executable bit, and the scripts below call each other directly.
       - name: Make the scripts executable
@@ -433,7 +433,7 @@ jobs:
           disable-animations: true
           script: |
             scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/VEXMOTION-*.apk
-            scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export src/crates/concat-media/fixtures/picture-starts-late.mov apk/VEXMOTION-*.apk
+            scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export src/crates/vexmotion-media/fixtures/picture-starts-late.mov apk/VEXMOTION-*.apk
 
       # The log, the screenshot and the rest, kept only when the smoke test fails.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

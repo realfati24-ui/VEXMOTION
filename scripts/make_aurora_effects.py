@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Jareer Abdullah
-"""Writes the "Aurora" batch of effect packages (concat.vx-*) into
-src/crates/concat-effects/packages/.
+"""Writes the "Aurora" batch of effect packages (vexmotion.vx-*) into
+src/crates/vexmotion-effects/packages/.
 
 Each package is a folder with effect.toml and effect.wgsl, the same format as
-the earlier concat.vx-* batches. Re-running overwrites the same folders.
+the earlier vexmotion.vx-* batches. Re-running overwrites the same folders.
 
     python3 scripts/make_aurora_effects.py
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = ROOT / "src" / "crates" / "concat-effects" / "packages"
+PACKAGES = ROOT / "src" / "crates" / "vexmotion-effects" / "packages"
 
 SPDX = (
     "// SPDX-License-Identifier: AGPL-3.0-or-later\n"
@@ -114,7 +114,7 @@ def num(v):
 
 def write_toml(index, e):
     out = [SPDX_TOML, "format = 2\n\n[effect]\n"]
-    out.append(f'id = "concat.vx-{e["slug"]}"\n')
+    out.append(f'id = "vexmotion.{e.get("prefix", "vx-")}{e["slug"]}"\n')
     out.append(f'name = "{e["name"]}"\n')
     out.append('kind = "effect"\n')
     out.append(f'category = "{e["category"]}"\n')
@@ -906,7 +906,7 @@ CARDS = {
 def main():
     assert len({e["slug"] for e in EFFECTS}) == len(EFFECTS), "duplicate slug"
     for index, e in enumerate(EFFECTS):
-        folder = PACKAGES / f"concat.vx-{e['slug']}"
+        folder = PACKAGES / f"vexmotion.vx-{e['slug']}"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "effect.toml").write_text(write_toml(index, e))
         (folder / "effect.wgsl").write_text(write_wgsl(e))

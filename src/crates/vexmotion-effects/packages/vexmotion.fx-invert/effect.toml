@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-invert"
+name = "Invert"
+kind = "effect"
+category = "Color Correct"
+order = 521
+description = "Swaps every colour for its opposite."
+
+[[param]]
+key = "mode"
+label = "Mode"
+type = "enum"
+values = [0, 1]
+labels = ["Colors", "Brightness only"]
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

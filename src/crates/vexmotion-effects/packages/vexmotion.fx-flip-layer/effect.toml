@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-flip-layer"
+name = "Flip Layer"
+kind = "effect"
+category = "Transform"
+order = 590
+description = "Flips the layer over."
+
+[[param]]
+key = "axis"
+label = "Flip"
+type = "enum"
+values = [0, 1, 2]
+labels = ["Left to right", "Top to bottom", "Both"]
+min = 0
+max = 2
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-find-edges"
+name = "Find Edges"
+kind = "effect"
+category = "Stylize"
+order = 627
+description = "Draws only the edges of the picture."
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "width"
+label = "Width"
+unit = "px"
+min = 0.5
+max = 4
+step = 0.05
+default = 1
+animate = true
+
+[[param]]
+key = "mode"
+label = "On"
+type = "enum"
+values = [0, 1]
+labels = ["White", "Black"]
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

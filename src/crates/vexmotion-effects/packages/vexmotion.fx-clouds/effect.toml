@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-clouds"
+name = "Clouds"
+kind = "effect"
+category = "Generate"
+order = 629
+description = "Soft drifting clouds over the picture."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[[param]]
+key = "scale"
+label = "Scale"
+min = 0.5
+max = 12
+step = 0.5
+default = 3
+animate = true
+
+[[param]]
+key = "speed"
+label = "Drift"
+min = 0
+max = 3
+step = 0.05
+default = 0.3
+animate = true
+
+[[param]]
+key = "hue"
+label = "Tint"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 210
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

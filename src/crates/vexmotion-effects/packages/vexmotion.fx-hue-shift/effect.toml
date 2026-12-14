@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-hue-shift"
+name = "Hue Shift"
+kind = "effect"
+category = "Color Correct"
+order = 517
+description = "Turns every colour around the colour wheel."
+
+[[param]]
+key = "hue"
+label = "Hue"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 90
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

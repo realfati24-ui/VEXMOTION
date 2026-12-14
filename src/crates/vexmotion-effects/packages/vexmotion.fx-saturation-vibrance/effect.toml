@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-saturation-vibrance"
+name = "Saturation / Vibrance"
+kind = "effect"
+category = "Color Correct"
+order = 516
+description = "How rich the colours are; vibrance spares the strong ones."
+
+[[param]]
+key = "saturation"
+label = "Saturation"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "vibrance"
+label = "Vibrance"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 30
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { saturation = 60, vibrance = 60 }

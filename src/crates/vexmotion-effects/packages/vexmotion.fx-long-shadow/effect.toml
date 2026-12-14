@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-long-shadow"
+name = "Long Shadow"
+kind = "effect"
+category = "Glow & Light"
+order = 551
+description = "A long, straight shadow cast from the layer's shape."
+
+[[param]]
+key = "length"
+label = "Length"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 45
+animate = true
+
+[[param]]
+key = "opacity"
+label = "Opacity"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 240
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { length = 50 }

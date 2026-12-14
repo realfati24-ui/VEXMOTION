@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-offset"
+name = "Offset"
+kind = "effect"
+category = "Transform"
+order = 589
+description = "Slides the picture sideways or up and down, wrapping or not."
+
+[[param]]
+key = "x"
+label = "Across"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 25
+animate = true
+
+[[param]]
+key = "y"
+label = "Down"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "edge"
+label = "Beyond the edge"
+type = "enum"
+values = [0, 1]
+labels = ["Transparent", "Wrap around"]
+min = 0
+max = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

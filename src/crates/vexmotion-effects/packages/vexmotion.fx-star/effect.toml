@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-star"
+name = "Star"
+kind = "effect"
+category = "Generate"
+order = 636
+description = "Cuts the picture into a star."
+
+[[param]]
+key = "points"
+label = "Points"
+min = 3
+max = 12
+step = 1
+default = 5
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "%"
+min = 10
+max = 100
+step = 0.5
+default = 60
+animate = true
+
+[[param]]
+key = "inner"
+label = "Sharpness"
+unit = "%"
+min = 5
+max = 95
+step = 0.5
+default = 45
+animate = true
+
+[[param]]
+key = "soft"
+label = "Edge softness"
+unit = "%"
+min = 0
+max = 30
+step = 0.5
+default = 2
+animate = true
+
+[[param]]
+key = "turn"
+label = "Turn"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 0
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

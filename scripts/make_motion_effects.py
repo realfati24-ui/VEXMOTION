@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Jareer Abdullah
-"""Writes the "Motion" batch of effect packages (concat.vx-*, category Motion):
+"""Writes the "Motion" batch of effect packages (vexmotion.vx-*, category Motion):
 ready-made movements in the way of Alight Motion's presets (bounce, elastic
 pop, swing, whip pan, ...). Each package is one `pose(t)` function, the
 picture's offset, scale and turn at clip time `t`, and the shared loop draws
@@ -194,7 +194,7 @@ mo("glitch-jump", "Glitch Jump", "The picture jumps out of place for a beat, the
 def main():
     base.CARDS.update(CARD)
     for index, e in enumerate(MOTION):
-        folder = PACKAGES / f"concat.vx-{e['slug']}"
+        folder = PACKAGES / f"vexmotion.vx-{e['slug']}"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "effect.toml").write_text(write_toml(100 + index, e))
         (folder / "effect.wgsl").write_text(write_wgsl(e))

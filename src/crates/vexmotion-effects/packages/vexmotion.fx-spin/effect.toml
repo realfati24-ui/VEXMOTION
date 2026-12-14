@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-spin"
+name = "Spin"
+kind = "effect"
+category = "Transform"
+order = 591
+description = "The layer turns round, steadily."
+
+[[param]]
+key = "angle"
+label = "Angle"
+unit = "°"
+min = -360
+max = 360
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "speed"
+label = "Turns per sec"
+min = -2
+max = 2
+step = 0.05
+default = 0.5
+animate = true
+
+[[param]]
+key = "zoom"
+label = "Zoom to fit"
+unit = "%"
+min = 50
+max = 200
+step = 1
+default = 100
+
+[[param]]
+key = "cx"
+label = "Centre X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "cy"
+label = "Centre Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.3

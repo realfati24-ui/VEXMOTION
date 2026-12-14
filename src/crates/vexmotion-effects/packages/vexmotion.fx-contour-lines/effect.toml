@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-contour-lines"
+name = "Contour Lines"
+kind = "effect"
+category = "Stylize"
+order = 625
+description = "Map-style lines at steps of brightness."
+
+[[param]]
+key = "lines"
+label = "Lines"
+min = 2
+max = 40
+step = 1
+default = 12
+animate = true
+
+[[param]]
+key = "width"
+label = "Line width"
+unit = "px"
+min = 0.2
+max = 5
+step = 0.05
+default = 1
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

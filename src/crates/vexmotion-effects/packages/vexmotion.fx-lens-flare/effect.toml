@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-lens-flare"
+name = "Lens Flare"
+kind = "effect"
+category = "Glow & Light"
+order = 547
+description = "A bright sun with streaks and lens ghosts."
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 200
+step = 1
+default = 100
+animate = true
+
+[[param]]
+key = "px"
+label = "Position X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 72
+
+[[param]]
+key = "py"
+label = "Position Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 28
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 40
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

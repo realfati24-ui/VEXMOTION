@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-luma-key"
+name = "Luma Key"
+kind = "effect"
+category = "Key & Matte"
+order = 538
+description = "Takes out the darkest or the brightest parts."
+
+[[param]]
+key = "level"
+label = "Level"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "soft"
+label = "Softness"
+unit = "%"
+min = 0
+max = 50
+step = 0.5
+default = 8
+animate = true
+
+[[param]]
+key = "keep"
+label = "Keep"
+type = "enum"
+values = [0, 1]
+labels = ["Brights", "Darks"]
+min = 0
+max = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

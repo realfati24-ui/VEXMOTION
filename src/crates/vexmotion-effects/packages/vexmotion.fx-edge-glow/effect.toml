@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-edge-glow"
+name = "Edge Glow"
+kind = "effect"
+category = "Glow & Light"
+order = 545
+description = "Outlines the picture's edges with a glow."
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 0
+max = 10
+step = 0.5
+default = 2
+animate = true
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 150
+animate = true
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 330
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-four-color-gradient"
+name = "Four-color Gradient"
+kind = "effect"
+category = "Color Correct"
+order = 534
+description = "A gradient from four colours, one in each corner."
+
+[[param]]
+key = "h1"
+label = "Top left"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 330
+animate = true
+
+[[param]]
+key = "h2"
+label = "Top right"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "h3"
+label = "Bottom left"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 260
+animate = true
+
+[[param]]
+key = "h4"
+label = "Bottom right"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 190
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

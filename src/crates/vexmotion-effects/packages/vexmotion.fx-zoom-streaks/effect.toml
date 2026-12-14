@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-zoom-streaks"
+name = "Zoom Streaks"
+kind = "effect"
+category = "Glow & Light"
+order = 555
+description = "The bright parts streak toward a point."
+
+[[param]]
+key = "length"
+label = "Length"
+unit = "%"
+min = 0
+max = 80
+step = 0.5
+default = 30
+animate = true
+
+[[param]]
+key = "power"
+label = "Intensity"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "threshold"
+label = "Threshold"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 55
+animate = true
+
+[[param]]
+key = "cx"
+label = "Centre X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[[param]]
+key = "cy"
+label = "Centre Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { length = 50, power = 60 }

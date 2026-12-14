@@ -191,7 +191,7 @@ def make(cat):
 def slug(c): return re.sub(r'[^a-z0-9]+','_',c.lower()).strip('_')
 if __name__=='__main__':
     import tomllib,glob
-    cats=sorted({tomllib.load(open(f,'rb'))['effect']['category'] for f in glob.glob(ROOT + '/src/crates/concat-effects/packages/*/effect.toml')})
+    cats=sorted({tomllib.load(open(f,'rb'))['effect']['category'] for f in glob.glob(ROOT + '/src/crates/vexmotion-effects/packages/*/effect.toml')})
     out=ROOT + '/android-native/app/src/main/res/drawable-nodpi'; os.makedirs(out,exist_ok=True)
     sheet=Image.new('RGB',(S*6,S*6),(10,10,10))
     for i,c in enumerate(cats):

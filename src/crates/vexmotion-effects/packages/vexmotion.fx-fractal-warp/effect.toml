@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-fractal-warp"
+name = "Fractal Warp"
+kind = "effect"
+category = "Distort"
+order = 573
+description = "Folds the picture over and over into a fractal pattern."
+
+[[param]]
+key = "depth"
+label = "Folds"
+min = 1
+max = 6
+step = 1
+default = 3
+animate = true
+
+[[param]]
+key = "scale"
+label = "Scale"
+min = 0.5
+max = 3
+step = 0.05
+default = 1.4
+animate = true
+
+[[param]]
+key = "rot"
+label = "Twist"
+unit = "°"
+min = -90
+max = 90
+step = 1
+default = 25
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

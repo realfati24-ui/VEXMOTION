@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-smooth-edges"
+name = "Smooth Edges"
+kind = "effect"
+category = "Blur"
+order = 510
+description = "Rounds off ragged edges of the layer's matte."
+
+[[param]]
+key = "radius"
+label = "Smoothing"
+unit = "%"
+min = 0
+max = 10
+step = 0.5
+default = 1.5
+animate = true
+
+[[param]]
+key = "sharp"
+label = "Edge sharpness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 60
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

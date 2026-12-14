@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-mirror"
+name = "Mirror"
+kind = "effect"
+category = "Distort"
+order = 576
+description = "Reflects one half of the picture onto the other."
+
+[[param]]
+key = "side"
+label = "Copy"
+type = "enum"
+values = [0, 1, 2, 3, 4]
+labels = ["Left to right", "Right to left", "Top to bottom", "Bottom to top", "Four ways"]
+min = 0
+max = 4
+default = 0
+
+[[param]]
+key = "pos"
+label = "Position"
+unit = "%"
+min = 10
+max = 90
+step = 0.5
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

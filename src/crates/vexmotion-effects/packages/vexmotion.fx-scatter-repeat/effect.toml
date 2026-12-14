@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-scatter-repeat"
+name = "Scatter Repeat"
+kind = "effect"
+category = "Repeat & Tile"
+order = 602
+description = "Copies scattered at random over the frame."
+
+[[param]]
+key = "count"
+label = "Copies"
+min = 1
+max = 12
+step = 1
+default = 9
+animate = true
+
+[[param]]
+key = "spread"
+label = "Spread"
+unit = "%"
+min = 0
+max = 50
+step = 0.5
+default = 30
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "%"
+min = 10
+max = 100
+step = 0.5
+default = 35
+animate = true
+
+[[param]]
+key = "turn"
+label = "Random turn"
+unit = "°"
+min = 0
+max = 180
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "seed"
+label = "Seed"
+min = 0
+max = 50
+step = 1
+default = 3
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

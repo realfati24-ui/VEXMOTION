@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-360-viewer"
+name = "360º Viewer"
+kind = "effect"
+category = "Distort"
+order = 588
+description = "Looks into a 360-degree picture like a window."
+
+[[param]]
+key = "yaw"
+label = "Look left/right"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "pitch"
+label = "Look up/down"
+unit = "°"
+min = -85
+max = 85
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "fov"
+label = "Field of view"
+unit = "°"
+min = 20
+max = 150
+step = 1
+default = 90
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

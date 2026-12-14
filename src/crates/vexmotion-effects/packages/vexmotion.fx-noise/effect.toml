@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-noise"
+name = "Noise"
+kind = "effect"
+category = "Stylize"
+order = 620
+description = "Grain, in colour or in grey."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "size"
+label = "Grain size"
+unit = "px"
+min = 1
+max = 8
+step = 0.05
+default = 1.5
+animate = true
+
+[[param]]
+key = "kind"
+label = "Grain"
+type = "enum"
+values = [0, 1]
+labels = ["Grey", "Colour"]
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 30
+step = 0.5
+default = 12
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

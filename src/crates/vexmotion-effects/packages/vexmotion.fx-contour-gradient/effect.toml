@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-contour-gradient"
+name = "Contour Gradient"
+kind = "effect"
+category = "Stylize"
+order = 624
+description = "Smooth bands of colour following the picture's brightness."
+
+[[param]]
+key = "bands"
+label = "Bands"
+min = 2
+max = 30
+step = 1
+default = 8
+animate = true
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 260
+animate = true
+
+[[param]]
+key = "range"
+label = "Colour range"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

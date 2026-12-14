@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-gaussian-blur"
+name = "Gaussian Blur"
+kind = "effect"
+category = "Blur"
+order = 500
+description = "Softens the picture evenly in every direction."
+
+[[param]]
+key = "radius"
+label = "Blur"
+unit = "%"
+min = 0
+max = 30
+step = 0.5
+default = 4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { radius = 6 }

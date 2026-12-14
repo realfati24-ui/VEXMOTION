@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-color-tune"
+name = "Color Tune"
+kind = "effect"
+category = "Color Correct"
+order = 519
+description = "Adds or takes away red, green and blue."
+
+[[param]]
+key = "red"
+label = "Red"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 25
+animate = true
+
+[[param]]
+key = "green"
+label = "Green"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 0
+animate = true
+
+[[param]]
+key = "blue"
+label = "Blue"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = -25
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { red = 60, blue = -60 }

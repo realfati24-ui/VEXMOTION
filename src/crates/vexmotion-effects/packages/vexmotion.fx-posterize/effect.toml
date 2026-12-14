@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-posterize"
+name = "Posterize"
+kind = "effect"
+category = "Color Correct"
+order = 522
+description = "Flattens the colours into a few steps."
+
+[[param]]
+key = "levels"
+label = "Levels"
+min = 2
+max = 32
+step = 1
+default = 5
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { levels = 4 }

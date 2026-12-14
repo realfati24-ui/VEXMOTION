@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-lightning"
+name = "Lightning"
+kind = "effect"
+category = "Generate"
+order = 634
+description = "A crackling bolt of lightning strikes through the frame."
+
+[[param]]
+key = "width"
+label = "Width"
+unit = "%"
+min = 0.2
+max = 6
+step = 0.05
+default = 1.5
+animate = true
+
+[[param]]
+key = "glow"
+label = "Glow"
+unit = "%"
+min = 0
+max = 200
+step = 1
+default = 100
+animate = true
+
+[[param]]
+key = "hue"
+label = "Colour"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 215
+animate = true
+
+[[param]]
+key = "rate"
+label = "Strikes per sec"
+min = 0.2
+max = 6
+step = 0.05
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.1

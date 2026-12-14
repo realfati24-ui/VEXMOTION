@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-colorize"
+name = "Colorize"
+kind = "effect"
+category = "Color Correct"
+order = 520
+description = "Paints the picture in one colour, keeping its light and dark."
+
+[[param]]
+key = "hue"
+label = "Hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 200
+animate = true
+
+[[param]]
+key = "saturation"
+label = "Saturation"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

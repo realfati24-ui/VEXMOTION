@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-sharpen"
+name = "Sharpen"
+kind = "effect"
+category = "Blur"
+order = 511
+description = "Brings out fine detail and edges."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 100
+animate = true
+
+[[param]]
+key = "radius"
+label = "Radius"
+unit = "%"
+min = 0
+max = 3
+step = 0.05
+default = 0.4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { amount = 250, radius = 0.6 }

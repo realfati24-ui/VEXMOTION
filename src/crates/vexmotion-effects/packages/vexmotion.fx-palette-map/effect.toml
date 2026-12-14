@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-palette-map"
+name = "Palette Map"
+kind = "effect"
+category = "Color Correct"
+order = 526
+description = "Reduces the picture to a four-colour palette by brightness."
+
+[[param]]
+key = "h1"
+label = "Colour 1"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 250
+animate = true
+
+[[param]]
+key = "h2"
+label = "Colour 2"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 320
+animate = true
+
+[[param]]
+key = "h3"
+label = "Colour 3"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 30
+animate = true
+
+[[param]]
+key = "h4"
+label = "Colour 4"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 55
+animate = true
+
+[[param]]
+key = "soft"
+label = "Softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 20
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

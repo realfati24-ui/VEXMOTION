@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-stretch-axis"
+name = "Stretch Axis"
+kind = "effect"
+category = "Distort"
+order = 577
+description = "Stretches the picture along one direction."
+
+[[param]]
+key = "amount"
+label = "Stretch"
+unit = "%"
+min = 20
+max = 400
+step = 1
+default = 160
+animate = true
+
+[[param]]
+key = "axis"
+label = "Axis"
+type = "enum"
+values = [0, 1]
+labels = ["Horizontal", "Vertical"]
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "pos"
+label = "Pivot"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

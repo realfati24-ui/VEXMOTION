@@ -2,7 +2,7 @@ import math, hashlib, re, os, tomllib, glob
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import numpy as np
 S=512
-PK='' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')) + '/src/crates/concat-effects/packages'
+PK='' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')) + '/src/crates/vexmotion-effects/packages'
 OUT='' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')) + '/android-native/app/src/main/res/drawable-nodpi'
 
 class G:
@@ -532,7 +532,7 @@ RULES=[
 ]
 CATDEF={'Clean':g_pulse,'Space':g_echo,'Tone':g_sliders,'Voice':g_mic,'Basic':g_diamond,'Blur':g_rings,'Camera 3D':g_cube,'Color':g_palette,'Cutout':g_crop,'Distort':g_wave,'Film':g_film,'Flash':g_bolt,'Glitch':g_glitch,'Light':g_sun,'Retro':g_tape,'Shake':g_shake,'Split & Mirror':g_mirror,'Stylize':g_hex,'Adjust':g_sliders,'Black & White':g_contrast,'Cinematic':g_film,'Everyday':g_sun,'Food':g_cup,'Portrait':g_face,'Scenery':g_mountain,'Stylised':g_hex,'Vibe':g_bokeh,'Dissolve':g_mosaic,'Slide':g_arrows,'Spin':g_spin,'Wipe':g_split,'Zoom':g_magnify}
 def pick(pid,cat):
-    key=pid.replace('concat.','').replace('vx-','vx-')
+    key=pid.replace('vexmotion.','').replace('vx-','vx-')
     for rx,fn in RULES:
         if re.search(rx,key) or re.search(rx,key.replace('vx-','')): return fn
     return CATDEF.get(cat,g_diamond)

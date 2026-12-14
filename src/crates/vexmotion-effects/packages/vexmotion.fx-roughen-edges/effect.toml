@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-roughen-edges"
+name = "Roughen Edges"
+kind = "effect"
+category = "Distort"
+order = 582
+description = "Makes the layer's edge ragged and torn."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "scale"
+label = "Scale"
+min = 1
+max = 60
+step = 0.5
+default = 14
+animate = true
+
+[[param]]
+key = "radius"
+label = "Edge width"
+unit = "%"
+min = 0
+max = 15
+step = 0.5
+default = 4
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { amount = 100, radius = 8 }

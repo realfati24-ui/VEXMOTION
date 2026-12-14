@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-magnify-background"
+name = "Magnify Background"
+kind = "effect"
+category = "Distort"
+order = 581
+description = "A round magnifying lens over the picture."
+
+[[param]]
+key = "zoom"
+label = "Magnify"
+unit = "%"
+min = 100
+max = 500
+step = 1
+default = 200
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+unit = "%"
+min = 5
+max = 60
+step = 0.5
+default = 22
+animate = true
+
+[[param]]
+key = "px"
+label = "Position X"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "py"
+label = "Position Y"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

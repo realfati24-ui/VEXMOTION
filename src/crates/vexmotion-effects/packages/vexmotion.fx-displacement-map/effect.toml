@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-displacement-map"
+name = "Displacement Map"
+kind = "effect"
+category = "Distort"
+order = 571
+description = "The picture's own light and dark push it around."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = -30
+max = 30
+step = 0.5
+default = 6
+animate = true
+
+[[param]]
+key = "detail"
+label = "Detail"
+min = 0.1
+max = 3
+step = 0.05
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { amount = 4 }

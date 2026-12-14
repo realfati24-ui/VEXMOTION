@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-gradient-map"
+name = "Gradient Map"
+kind = "effect"
+category = "Color Correct"
+order = 525
+description = "Colours the picture by brightness, from a shadow colour to a highlight colour."
+
+[[param]]
+key = "shadow"
+label = "Shadow hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 260
+animate = true
+
+[[param]]
+key = "highlight"
+label = "Highlight hue"
+unit = "°"
+min = 0
+max = 360
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "sat"
+label = "Saturation"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 80
+animate = true
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 100
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

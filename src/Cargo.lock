@@ -528,255 +528,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "concat-api"
-version = "0.25.0"
-dependencies = [
- "base64 0.22.1",
- "concat-core",
- "concat-doc",
- "concat-effects",
- "concat-export",
- "concat-host",
- "concat-speech",
- "png 0.17.16",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "concat-core"
-version = "0.25.0"
-
-[[package]]
-name = "concat-doc"
-version = "0.25.0"
-dependencies = [
- "proptest",
- "proptest-state-machine",
- "rustix",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "concat-effects"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "naga",
- "proptest",
- "serde",
- "thiserror 2.0.20",
- "toml",
-]
-
-[[package]]
-name = "concat-export"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "concat-doc",
- "concat-effects",
- "concat-log",
- "concat-media",
- "concat-render",
- "concat-vision",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "concat-host"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "concat-doc",
- "concat-effects",
- "concat-export",
- "concat-import",
- "concat-log",
- "concat-media",
- "concat-render",
- "concat-sched",
- "concat-text",
- "concat-vision",
- "concat-worker",
- "cpal",
- "libc",
- "log",
- "memmap2",
- "png 0.17.16",
- "rustls",
- "rustls-native-certs",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "toml",
- "ureq 2.12.1",
- "webpki-roots 0.26.11",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "concat-import"
-version = "0.25.0"
-dependencies = [
- "concat-doc",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "concat-infer"
-version = "0.25.0"
-dependencies = [
- "concat-vision",
- "log",
- "ort",
-]
-
-[[package]]
-name = "concat-log"
-version = "0.25.0"
-dependencies = [
- "log",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "concat-media"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "concat-stretch",
- "ffmpeg-the-third",
- "libc",
- "log",
- "ndk",
- "resvg",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "concat-mobile"
-version = "0.25.0"
-dependencies = [
- "android_logger",
- "concat-api",
- "concat-core",
- "concat-doc",
- "concat-export",
- "concat-host",
- "concat-media",
- "concat-speech",
- "jni-sys 0.3.1",
- "log",
- "ndk",
- "ndk-context",
- "ndk-sys",
- "pollster",
- "raw-window-handle",
- "serde_json",
- "thiserror 2.0.20",
- "uniffi",
- "wgpu",
-]
-
-[[package]]
-name = "concat-render"
-version = "0.25.0"
-dependencies = [
- "ash",
- "concat-core",
- "concat-effects",
- "concat-log",
- "concat-vision",
- "half",
- "log",
- "objc2-metal",
- "pollster",
- "wgpu",
- "windows",
-]
-
-[[package]]
-name = "concat-sched"
-version = "0.25.0"
-dependencies = [
- "log",
-]
-
-[[package]]
-name = "concat-speech"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "concat-host",
- "concat-infer",
- "concat-log",
- "concat-media",
- "concat-vision",
- "concat-worker",
- "log",
- "ort",
- "realfft",
- "serde",
- "serde_json",
- "tokenizers",
- "ureq 2.12.1",
- "whisper-rs",
-]
-
-[[package]]
-name = "concat-stretch"
-version = "0.25.0"
-dependencies = [
- "cc",
-]
-
-[[package]]
-name = "concat-text"
-version = "0.25.0"
-dependencies = [
- "fontdb 0.23.0",
- "memmap2",
- "png 0.18.1",
- "rustybuzz",
- "tiny-skia",
- "ttf-parser",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-script",
-]
-
-[[package]]
-name = "concat-vision"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "concat-doc",
- "log",
- "ort",
- "png 0.17.16",
-]
-
-[[package]]
-name = "concat-worker"
-version = "0.25.0"
-dependencies = [
- "concat-core",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "core-foundation"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3921,6 +3672,255 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vexmotion-api"
+version = "0.10.2"
+dependencies = [
+ "base64 0.22.1",
+ "png 0.17.16",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "vexmotion-core",
+ "vexmotion-doc",
+ "vexmotion-effects",
+ "vexmotion-export",
+ "vexmotion-host",
+ "vexmotion-speech",
+]
+
+[[package]]
+name = "vexmotion-core"
+version = "0.10.2"
+
+[[package]]
+name = "vexmotion-doc"
+version = "0.10.2"
+dependencies = [
+ "proptest",
+ "proptest-state-machine",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "vexmotion-effects"
+version = "0.10.2"
+dependencies = [
+ "naga",
+ "proptest",
+ "serde",
+ "thiserror 2.0.20",
+ "toml",
+ "vexmotion-core",
+]
+
+[[package]]
+name = "vexmotion-export"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "serde",
+ "serde_json",
+ "vexmotion-core",
+ "vexmotion-doc",
+ "vexmotion-effects",
+ "vexmotion-log",
+ "vexmotion-media",
+ "vexmotion-render",
+ "vexmotion-vision",
+]
+
+[[package]]
+name = "vexmotion-host"
+version = "0.10.2"
+dependencies = [
+ "cpal",
+ "libc",
+ "log",
+ "memmap2",
+ "png 0.17.16",
+ "rustls",
+ "rustls-native-certs",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "toml",
+ "ureq 2.12.1",
+ "vexmotion-core",
+ "vexmotion-doc",
+ "vexmotion-effects",
+ "vexmotion-export",
+ "vexmotion-import",
+ "vexmotion-log",
+ "vexmotion-media",
+ "vexmotion-render",
+ "vexmotion-sched",
+ "vexmotion-text",
+ "vexmotion-vision",
+ "vexmotion-worker",
+ "webpki-roots 0.26.11",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vexmotion-import"
+version = "0.10.2"
+dependencies = [
+ "serde_json",
+ "tempfile",
+ "vexmotion-doc",
+]
+
+[[package]]
+name = "vexmotion-infer"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "ort",
+ "vexmotion-vision",
+]
+
+[[package]]
+name = "vexmotion-log"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vexmotion-media"
+version = "0.10.2"
+dependencies = [
+ "ffmpeg-the-third",
+ "libc",
+ "log",
+ "ndk",
+ "resvg",
+ "thiserror 2.0.20",
+ "vexmotion-core",
+ "vexmotion-stretch",
+]
+
+[[package]]
+name = "vexmotion-mobile"
+version = "0.10.2"
+dependencies = [
+ "android_logger",
+ "jni-sys 0.3.1",
+ "log",
+ "ndk",
+ "ndk-context",
+ "ndk-sys",
+ "pollster",
+ "raw-window-handle",
+ "serde_json",
+ "thiserror 2.0.20",
+ "uniffi",
+ "vexmotion-api",
+ "vexmotion-core",
+ "vexmotion-doc",
+ "vexmotion-export",
+ "vexmotion-host",
+ "vexmotion-media",
+ "vexmotion-speech",
+ "wgpu",
+]
+
+[[package]]
+name = "vexmotion-render"
+version = "0.10.2"
+dependencies = [
+ "ash",
+ "half",
+ "log",
+ "objc2-metal",
+ "pollster",
+ "vexmotion-core",
+ "vexmotion-effects",
+ "vexmotion-log",
+ "vexmotion-vision",
+ "wgpu",
+ "windows",
+]
+
+[[package]]
+name = "vexmotion-sched"
+version = "0.10.2"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "vexmotion-speech"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "ort",
+ "realfft",
+ "serde",
+ "serde_json",
+ "tokenizers",
+ "ureq 2.12.1",
+ "vexmotion-core",
+ "vexmotion-host",
+ "vexmotion-infer",
+ "vexmotion-log",
+ "vexmotion-media",
+ "vexmotion-vision",
+ "vexmotion-worker",
+ "whisper-rs",
+]
+
+[[package]]
+name = "vexmotion-stretch"
+version = "0.10.2"
+dependencies = [
+ "cc",
+]
+
+[[package]]
+name = "vexmotion-text"
+version = "0.10.2"
+dependencies = [
+ "fontdb 0.23.0",
+ "memmap2",
+ "png 0.18.1",
+ "rustybuzz",
+ "tiny-skia",
+ "ttf-parser",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-script",
+]
+
+[[package]]
+name = "vexmotion-vision"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "ort",
+ "png 0.17.16",
+ "vexmotion-core",
+ "vexmotion-doc",
+]
+
+[[package]]
+name = "vexmotion-worker"
+version = "0.10.2"
+dependencies = [
+ "log",
+ "serde",
+ "serde_json",
+ "vexmotion-core",
+]
 
 [[package]]
 name = "wait-timeout"

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-iridescence"
+name = "Iridescence"
+kind = "effect"
+category = "Color Correct"
+order = 532
+description = "A slow oil-slick sheen of shifting hues."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "scale"
+label = "Scale"
+min = 0.2
+max = 6
+step = 0.05
+default = 1.5
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0
+max = 4
+step = 0.05
+default = 0.5
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-matte-choker"
+name = "Matte Choker"
+kind = "effect"
+category = "Key & Matte"
+order = 539
+description = "Shrinks or grows the layer's edge."
+
+[[param]]
+key = "choke"
+label = "Choke"
+unit = "%"
+min = -10
+max = 10
+step = 0.5
+default = 2
+animate = true
+
+[[param]]
+key = "soft"
+label = "Edge softness"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 30
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { choke = 3 }

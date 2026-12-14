@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-mosaic"
+name = "Mosaic"
+kind = "effect"
+category = "Repeat & Tile"
+order = 611
+description = "The picture rebuilt from flat squares, with a thin gap."
+
+[[param]]
+key = "size"
+label = "Squares across"
+min = 4
+max = 100
+step = 1
+default = 24
+animate = true
+
+[[param]]
+key = "gap"
+label = "Gap"
+unit = "%"
+min = 0
+max = 40
+step = 0.5
+default = 8
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

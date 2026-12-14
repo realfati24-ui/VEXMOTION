@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-bump-map"
+name = "Bump Map"
+kind = "effect"
+category = "Distort"
+order = 585
+description = "Lights the picture as if its brightness were a relief."
+
+[[param]]
+key = "strength"
+label = "Strength"
+unit = "%"
+min = 0
+max = 300
+step = 1
+default = 120
+animate = true
+
+[[param]]
+key = "angle"
+label = "Light angle"
+unit = "°"
+min = -180
+max = 180
+step = 1
+default = -45
+animate = true
+
+[[param]]
+key = "detail"
+label = "Detail"
+min = 0.2
+max = 4
+step = 0.05
+default = 1
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { strength = 90 }

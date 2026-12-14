@@ -7,7 +7,7 @@
 # as the pkg_<id>.webp pictures the phone app's effect shelves show.
 #
 # It runs the engine's own compositor (the `draw_effect_previews` test in
-# concat-render), so what a tile shows is what the effect does. It needs a
+# vexmotion-render), so what a tile shows is what the effect does. It needs a
 # Vulkan driver: a GPU, or the software one (Ubuntu: mesa-vulkan-drivers).
 #
 #   android-native/scripts/make_effect_previews.sh
@@ -23,14 +23,14 @@ python3 - "$ROOT" "$WORK" <<'PY'
 import sys
 from PIL import Image
 root, work = sys.argv[1:3]
-im = Image.open(f"{root}/src/crates/concat-host/assets/card-still.jpg").convert("RGBA").resize((360, 360), Image.LANCZOS)
+im = Image.open(f"{root}/src/crates/vexmotion-host/assets/card-still.jpg").convert("RGBA").resize((360, 360), Image.LANCZOS)
 open(f"{work}/still.rgba", "wb").write(im.tobytes())
 PY
 
-export CONCAT_REQUIRE_GPU=1
-export CONCAT_PREVIEW_STILL="$WORK/still.rgba"
-export CONCAT_PREVIEW_OUT="$WORK/previews"
-( cd "$ROOT/src" && cargo test -p concat-render --lib draw_effect_previews -- --ignored --nocapture )
+export VEXMOTION_REQUIRE_GPU=1
+export VEXMOTION_PREVIEW_STILL="$WORK/still.rgba"
+export VEXMOTION_PREVIEW_OUT="$WORK/previews"
+( cd "$ROOT/src" && cargo test -p vexmotion-render --lib draw_effect_previews -- --ignored --nocapture )
 
 python3 - "$WORK/previews" "$OUT" <<'PY'
 import glob, os, re, sys

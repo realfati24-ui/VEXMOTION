@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-turbulent-displace"
+name = "Turbulent Displace"
+kind = "effect"
+category = "Distort"
+order = 569
+description = "Wobbles the picture like heat over a road."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 20
+step = 0.5
+default = 4
+animate = true
+
+[[param]]
+key = "size"
+label = "Size"
+min = 0.5
+max = 20
+step = 0.5
+default = 4
+animate = true
+
+[[param]]
+key = "speed"
+label = "Evolution"
+min = 0
+max = 4
+step = 0.05
+default = 0.6
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.5
+params = { amount = 8 }

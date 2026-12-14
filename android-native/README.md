@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- SPDX-FileCopyrightText: 2026 Jareer Abdullah -->
 
-# Concat for Android (Kotlin + Jetpack Compose)
+# VEXMOTION for Android (Kotlin + Jetpack Compose)
 
 The native phone app: Compose screens over the Rust engine
-(`src/crates/concat-mobile`). The app edits only through the editor's
-JSON API (`concat-api`), one `EditorApi.call(json)` per request plus an
+(`src/crates/vexmotion-mobile`). The app edits only through the editor's
+JSON API (`vexmotion-api`), one `EditorApi.call(json)` per request plus an
 events callback, and draws the preview on a SurfaceView through `Preview`.
 
 ## Engine or in-memory stand-in
@@ -18,7 +18,7 @@ Everything in `app/src/main` talks to `engine.EngineBridge`:
   first video. It is used whenever the native bridge is missing or its
   library fails to load.
 - `NativeEngineBridge` (`app/src/native/java`): wraps the generated
-  `uniffi.concat_mobile.EditorApi` / `Preview` / `ApiEvents`.
+  `uniffi.vexmotion_mobile.EditorApi` / `Preview` / `ApiEvents`.
 
 `app/build.gradle.kts` adds `src/native/java` to the main source set only
 when `app/src/main/java/uniffi` exists. `build-rust.sh` generates that
@@ -28,7 +28,7 @@ folder, and so does CI's `android-native` job. `EngineFactory` loads
 | `app/src/main/java/uniffi` | What builds | What runs |
 |---|---|---|
 | absent | the fake bridge only | the in-memory engine (the projects screen says so) |
-| present (+ `jniLibs`) | both | the engine; the fake if `libconcat_mobile.so` will not load |
+| present (+ `jniLibs`) | both | the engine; the fake if `libvexmotion_mobile.so` will not load |
 
 `BuildConfig.ENGINE_BINDINGS` records which case a build was made in.
 
@@ -45,7 +45,7 @@ folder, and so does CI's `android-native` job. `EngineFactory` loads
 On Windows, set `JAVA_HOME` to Android Studio's `jbr` and point
 `local.properties` at the SDK (`sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`).
 
-This is the app that ships as `app.concat.editor`, the Slint app's id, so
+This is the app that ships as `app.vexmotion.editor`, the Slint app's id, so
 it installs over it as an update: same key (CI signs a release with the
 repository's), a version code that continues the old numbering (see
 `app/build.gradle.kts`), and the same folders, so projects in recents,
@@ -57,7 +57,7 @@ instead of running on the in-memory stand-in.
 # An emulator on an x86_64 machine, with CI's export check (Smoke.kt):
 ./build-rust.sh release x86_64-linux-android
 ./gradlew :app:assembleRelease -Pabis=x86_64 -Psmoke=true
-../scripts/ci/smoke-android.sh --export ../src/crates/concat-media/fixtures/picture-starts-late.mov \
+../scripts/ci/smoke-android.sh --export ../src/crates/vexmotion-media/fixtures/picture-starts-late.mov \
   app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -71,25 +71,25 @@ below, tools along the bottom.
   (surfaces, text, accent, status and clip-kind colours), Inter (bundled in
   `res/font`, licence in `assets/licenses`), spacing, radii, the editor's
   measurements and motion.
-- `ui/icons/ConcatIcons.kt` is generated, never edited: the desktop's glyphs
+- `ui/icons/VexmotionIcons.kt` is generated, never edited: the desktop's glyphs
   as `ImageVector`s. The generator script was removed with the desktop app, so edit it by hand.
 - The timeline's filmstrips and waveforms come from `media.filmstrip` and
   `media.peaks` through `media/MediaCache.kt`, an in-memory LRU cache; the
   in-memory engine paints stand-ins for both.
 - The projects screen shows the frame and length the editor leaves in each
-  project folder as it closes (`.concat-thumb.png`, `.concat-card.json`).
+  project folder as it closes (`.vexmotion-thumb.png`, `.vexmotion-card.json`).
 
 ## VEXMOTION identity (fork)
 
-This tree is built as **VEXMOTION**, `applicationId = app.vexmotion.editor`, so it installs beside Concat
+This tree is built as **VEXMOTION**, `applicationId = app.vexmotion.editor`, so it installs beside VEXMOTION
 and never replaces it. Two ids are deliberately different:
 
 - `applicationId` (`app.vexmotion.editor`) is what Android installs and what the smoke script targets.
-- `namespace` and every Kotlin package stay `app.concat.editor`. The engine's JNI entry points are named after
-  that package (`Java_app_concat_editor_ConcatNative_*` in `src/crates/concat-mobile/src/jni.rs`); renaming the
+- `namespace` and every Kotlin package stay `app.vexmotion.editor`. The engine's JNI entry points are named after
+  that package (`Java_app_vexmotion_editor_VexmotionNative_*` in `src/crates/vexmotion-mobile/src/jni.rs`); renaming the
   package without renaming those symbols fails at `System.loadLibrary`. Rename both together or neither.
-- The folder `files/app.concat.editor/` inside the app's private storage keeps its name for the same reason (the
+- The folder `files/app.vexmotion.editor/` inside the app's private storage keeps its name for the same reason (the
   engine and `file_paths.xml` read it); it is invisible to the user.
 
-The sections below describe the app as Concat shipped it; where they say lime, read crimson (`ui/theme/Theme.kt`).
+The sections below describe the app as VEXMOTION shipped it; where they say lime, read crimson (`ui/theme/Theme.kt`).
 The brand mark, launcher icons and splash come from `scripts/vexmotion_brand.py`.

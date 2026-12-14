@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-squeeze"
+name = "Squeeze"
+kind = "effect"
+category = "Distort"
+order = 565
+description = "Pinches the picture in at the sides, like an hourglass."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = -100
+max = 100
+step = 1
+default = 50
+animate = true
+
+[[param]]
+key = "axis"
+label = "Axis"
+type = "enum"
+values = [0, 1]
+labels = ["Horizontal", "Vertical"]
+min = 0
+max = 1
+default = 0
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

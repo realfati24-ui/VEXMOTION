@@ -22,7 +22,7 @@
 #     #312),
 #
 # and passes if none of that has happened by the end of the wait, with the
-# app's own first line ("Concat <version> starting") in the log, so a pass
+# app's own first line ("VEXMOTION <version> starting") in the log, so a pass
 # means its native code ran. With --ready, it also requires a line matching
 # REGEX (an extended regular expression) by the end of the wait, and stops
 # waiting once it appears.
@@ -50,7 +50,7 @@
 # (never the one that ships). The clip is pushed into the app's files
 # folder as smoke-export.<extension>, where that build finds it at start, makes a
 # project of it and exports it through the window's own messages
-# (concat/src/smoke_export.rs). From the window's first frame on, a key the
+# (vexmotion/src/smoke_export.rs). From the window's first frame on, a key the
 # app does nothing with is pressed every two seconds: a key waits on the window's
 # thread, so a thread that has stopped answering is an ANR within ten
 # seconds, which fails the run as above. It passes on the app's
@@ -96,7 +96,7 @@ if [ -n "$export_clip" ]; then
   [ -f "$export_clip" ] || { echo "smoke: no clip at $export_clip" >&2; exit 2; }
   [ -n "$wait_given" ] || wait_secs=300
   # The app's own lines for the export's end, either way.
-  ready=' concat +: ([A-Za-z0-9_:]+: )?smoke: export finished'
+  ready=' vexmotion *: ([A-Za-z0-9_:]+: )?smoke: export finished'
 fi
 
 say() { printf '\n== %s\n' "$*"; }
@@ -128,7 +128,7 @@ collect() {
   # Tombstones for a native crash, where the device lets them be read.
   adb logcat -d -b crash -v threadtime > "$out/logcat-crash.txt" 2>/dev/null
   if [ -f "$logcat_file" ]; then
-    grep -E ' concat +:' "$logcat_file" > "$out/concat.txt" || true
+    grep -E ' vexmotion *:' "$logcat_file" > "$out/vexmotion.txt" || true
   fi
   set -e
 }
@@ -139,9 +139,9 @@ trap '[ -n "$collected" ] || collect' EXIT
 
 fail() {
   collect
-  if [ -s "$out/concat.txt" ]; then
+  if [ -s "$out/vexmotion.txt" ]; then
     echo "-- the app's last lines --"
-    tail -n 60 "$out/concat.txt"
+    tail -n 60 "$out/vexmotion.txt"
   fi
   if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error::$*"; else echo "smoke: $*" >&2; fi
   exit 1
@@ -261,9 +261,9 @@ grep -q '^Status: ok' <<< "$started" || fail "am start did not report the launch
 # Only the app's count: a line written by one of its processes, or one
 # that names it (the system's ANR report does). An emulator's own services
 # crash now and then while it settles, and that is not this app failing.
-# The app's lines read "concat  : <module>: <message>".
+# The app's lines read "vexmotion: <module>: <message>".
 fatal='FATAL EXCEPTION|Fatal signal [0-9]+|panicked at|ANR in |Preview failed'
-fatal+='| concat +: ([A-Za-z0-9_:]+: )?(preview: |could not start|close: event loop exited [(]ok=false[)]|smoke: the export run failed)'
+fatal+='| vexmotion *: ([A-Za-z0-9_:]+: )?(preview: |could not start|close: event loop exited [(]ok=false[)]|smoke: the export run failed)'
 
 # Every process the app has had since the launch: the ones the activity
 # manager reports starting, which a process that dies at once still has,
@@ -316,7 +316,7 @@ untestable_here() {
   local seen="its crash dump puts the fault in ONNX Runtime's CPU detection"
   if [ -z "$hit" ]; then
     ! grep -v -q -E 'Fatal signal 11 .*fault addr 0x8 ' <<< "$found" || return 0
-    ! grep -E -q ' concat +:' "$logcat_file" || return 0
+    ! grep -E -q ' vexmotion *:' "$logcat_file" || return 0
     hit=$(grep -E -m 1 -- "$blind" <<< "$crashes" || true)
     [ -n "$hit" ] || return 0
     seen="its crash dump names no frame of the app's (this translation writes none), and the crash matches the one the newer translation names: a SIGSEGV at 0x8 as the library loads, before the app's first line"
@@ -357,7 +357,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   # From the moment the window is up, not from the export's start: a
   # window that freezes as the export starts never says it started.
   if [ -n "$export_clip" ] && [ -n "$running" ] \
-    && grep -E -q ' concat +: ([A-Za-z0-9_:]+: )?(start: done|smoke: exporting)' "$logcat_file"; then
+    && grep -E -q ' vexmotion *: ([A-Za-z0-9_:]+: )?(start: done|smoke: exporting)' "$logcat_file"; then
     adb shell input keyevent KEYCODE_SHIFT_LEFT < /dev/null > /dev/null 2>&1 || true
   fi
   if [ -z "$running" ]; then
@@ -387,7 +387,7 @@ cat "$out/focus.txt" || true
 if [ -n "$export_clip" ]; then
   [ -n "$seen_ready" ] || fail "the export did not finish within ${wait_secs}s"
   echo "-- the export --"
-  grep -E ' concat +: ([A-Za-z0-9_:]+: )?(smoke|export): ' "$out/concat.txt" | tail -n 30 || true
+  grep -E ' vexmotion *: ([A-Za-z0-9_:]+: )?(smoke|export): ' "$out/vexmotion.txt" | tail -n 30 || true
   echo
   echo "the app made a project of $(basename "$export_clip") and exported it, answering keys throughout; see $out/"
   say "ok"
@@ -400,8 +400,8 @@ grep -i 'ResumedActivity' "$out/focus.txt" | grep -q "$package/" \
   || fail "the app's activity is not the one in front after ${wait_secs}s"
 # The app's own first line, from android_main: proof its native code ran,
 # and not only that a process by its name exists.
-grep -E -q ' concat +: ([A-Za-z0-9_:]+: )?Concat .* starting' "$logcat_file" \
-  || fail "the app's first line (\"Concat <version> starting\") never reached logcat"
+grep -E -q ' vexmotion *: ([A-Za-z0-9_:]+: )?VEXMOTION .* starting' "$logcat_file" \
+  || fail "the app's first line (\"VEXMOTION <version> starting\") never reached logcat"
 if [ -n "$ready" ] && [ -z "$seen_ready" ]; then
   fail "no line matching '$ready' within ${wait_secs}s"
 fi
@@ -409,7 +409,7 @@ if ! grep -E 'mCurrentFocus' "$out/focus.txt" | grep -q "$package"; then
   note "the window in focus is not the app's: $(grep -E 'mCurrentFocus' "$out/focus.txt" | tr -s ' ')"
 fi
 echo "-- the app's lines --"
-head -n 40 "$out/concat.txt" || true
+head -n 40 "$out/vexmotion.txt" || true
 echo
 echo "the app is up after ${wait_secs}s with nothing fatal in the log; see $out/"
 say "ok"

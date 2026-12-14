@@ -3,29 +3,29 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.25.0"
+version = "0.10.2"
 edition = "2024"
 rust-version = "1.95"
 license = "AGPL-3.0-or-later"
 
 [workspace.dependencies]
-concat-core = { path = "crates/concat-core" }
-concat-media = { path = "crates/concat-media" }
-concat-stretch = { path = "crates/concat-stretch" }
-concat-render = { path = "crates/concat-render" }
-concat-export = { path = "crates/concat-export" }
-concat-host = { path = "crates/concat-host" }
-concat-api = { path = "crates/concat-api" }
-concat-speech = { path = "crates/concat-speech" }
-concat-effects = { path = "crates/concat-effects" }
-concat-text = { path = "crates/concat-text" }
-concat-vision = { path = "crates/concat-vision" }
-concat-infer = { path = "crates/concat-infer" }
-concat-log = { path = "crates/concat-log" }
-concat-sched = { path = "crates/concat-sched" }
-concat-worker = { path = "crates/concat-worker" }
-concat-doc = { path = "crates/concat-doc" }
-concat-import = { path = "crates/concat-import" }
+vexmotion-core = { path = "crates/vexmotion-core" }
+vexmotion-media = { path = "crates/vexmotion-media" }
+vexmotion-stretch = { path = "crates/vexmotion-stretch" }
+vexmotion-render = { path = "crates/vexmotion-render" }
+vexmotion-export = { path = "crates/vexmotion-export" }
+vexmotion-host = { path = "crates/vexmotion-host" }
+vexmotion-api = { path = "crates/vexmotion-api" }
+vexmotion-speech = { path = "crates/vexmotion-speech" }
+vexmotion-effects = { path = "crates/vexmotion-effects" }
+vexmotion-text = { path = "crates/vexmotion-text" }
+vexmotion-vision = { path = "crates/vexmotion-vision" }
+vexmotion-infer = { path = "crates/vexmotion-infer" }
+vexmotion-log = { path = "crates/vexmotion-log" }
+vexmotion-sched = { path = "crates/vexmotion-sched" }
+vexmotion-worker = { path = "crates/vexmotion-worker" }
+vexmotion-doc = { path = "crates/vexmotion-doc" }
+vexmotion-import = { path = "crates/vexmotion-import" }
 
 # float_roundtrip: every number a save writes is read back as the same
 # number. Without it the parser is faster and a last digit off for about
@@ -35,12 +35,12 @@ concat-import = { path = "crates/concat-import" }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror = "2"
 clap = { version = "4", features = ["derive", "env"] }
-# JSON Schemas for the API's request types, behind concat-api's `schema`
-# feature: what concat-mcp hands an agent as each tool's input schema,
+# JSON Schemas for the API's request types, behind vexmotion-api's `schema`
+# feature: what vexmotion-mcp hands an agent as each tool's input schema,
 # generated from the types so it cannot drift.
 schemars = "1"
 
-# The GPU compositor, behind concat-render's `gpu` feature. A heavy tree, which
+# The GPU compositor, behind vexmotion-render's `gpu` feature. A heavy tree, which
 # is exactly why it is optional: engine-only work never pays for it. Pinned to
 # the major Slint 1.19 can share a device with, so the window's renderer and
 # the engine's compositor draw on one device and a preview frame never leaves
@@ -54,7 +54,7 @@ pollster = "0.4"
 #
 # ort's default features less the API version, which is not one for every
 # target: the ONNX Runtime an Intel Mac gets is older than the others, and
-# a feature cannot be taken away per target, only added. concat-vision's
+# a feature cannot be taken away per target, only added. vexmotion-vision's
 # manifest adds it, and says why.
 ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "ndarray", "tracing", "download-binaries", "tls-native", "copy-dylibs"] }
 

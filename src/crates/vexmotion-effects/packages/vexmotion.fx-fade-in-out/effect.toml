@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-fade-in-out"
+name = "Fade In/Out"
+kind = "effect"
+category = "Glow & Light"
+order = 560
+description = "Fades the layer in at its start and out at a time you pick."
+
+[[param]]
+key = "fade_in"
+label = "Fade in"
+unit = "s"
+min = 0
+max = 5
+step = 0.05
+default = 1
+
+[[param]]
+key = "out_start"
+label = "Fade out from"
+unit = "s"
+min = 0
+max = 60
+step = 0.5
+default = 4
+
+[[param]]
+key = "fade_out"
+label = "Fade out"
+unit = "s"
+min = 0
+max = 5
+step = 0.05
+default = 1
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.4
+params = { fade_in = 1.2 }

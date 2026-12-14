@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-channel-remap-rgb"
+name = "Channel Remap (RGB)"
+kind = "effect"
+category = "Color Correct"
+order = 528
+description = "Takes each output channel from any input channel."
+
+[[param]]
+key = "red"
+label = "Red from"
+type = "enum"
+values = [0, 1, 2, 3, 4, 5]
+labels = ["Red", "Green", "Blue", "Brightness", "Zero", "One"]
+min = 0
+max = 5
+default = 2
+
+[[param]]
+key = "green"
+label = "Green from"
+type = "enum"
+values = [0, 1, 2, 3, 4, 5]
+labels = ["Red", "Green", "Blue", "Brightness", "Zero", "One"]
+min = 0
+max = 5
+default = 0
+
+[[param]]
+key = "blue"
+label = "Blue from"
+type = "enum"
+values = [0, 1, 2, 3, 4, 5]
+labels = ["Red", "Green", "Blue", "Brightness", "Zero", "One"]
+min = 0
+max = 5
+default = 1
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-hot-color"
+name = "Hot Color"
+kind = "effect"
+category = "Color Correct"
+order = 524
+description = "Tames colours too bright or too rich to be safe on a screen."
+
+[[param]]
+key = "limit"
+label = "Limit"
+unit = "%"
+min = 50
+max = 100
+step = 0.5
+default = 80
+animate = true
+
+[[param]]
+key = "sat"
+label = "Saturation limit"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 70
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.9
+params = { limit = 60, sat = 40 }

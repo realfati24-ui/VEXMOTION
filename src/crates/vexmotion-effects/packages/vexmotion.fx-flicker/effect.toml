@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Jareer Abdullah
+format = 2
+
+[effect]
+id = "vexmotion.fx-flicker"
+name = "Flicker"
+kind = "effect"
+category = "Glow & Light"
+order = 556
+description = "The picture's brightness flickers at random."
+
+[[param]]
+key = "amount"
+label = "Amount"
+unit = "%"
+min = 0
+max = 100
+step = 1
+default = 40
+animate = true
+
+[[param]]
+key = "speed"
+label = "Speed"
+min = 0.5
+max = 30
+step = 0.5
+default = 12
+animate = true
+
+[wgsl]
+entry = "effect.wgsl"
+
+[card]
+moment = 0.25
+params = { amount = 70 }
